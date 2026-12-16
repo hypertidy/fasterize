@@ -141,7 +141,7 @@ fasterize(nc, big, field = "BIR74", filename = tif,
 #> resolution  : 0.0003940833, 0.0002707657  (x, y)
 #> extent      : -84.32385, -75.45698, 33.88199, 36.58965  (xmin, xmax, ymin, ymax)
 #> coord. ref. : lon/lat NAD27 (EPSG:4267)
-#> source      : filef01c3479655ec.tif
+#> source      : filef183079926f55.tif
 #> name        : layer
 #> min value   :   248
 #> max value   : 21588
@@ -173,9 +173,9 @@ bench <- microbenchmark::microbenchmark(
 )
 print(bench, digits = 3)
 #> Unit: milliseconds
-#>       expr  min   lq  mean median    uq   max neval
-#>      terra 71.1 76.3 147.0  166.5 188.0 256.8    10
-#>  fasterize 27.3 28.9  49.9   56.6  60.2  67.7    10
+#>       expr  min   lq  mean median  uq   max neval
+#>      terra 75.5 80.0 135.9  102.1 179 288.2    10
+#>  fasterize 28.7 59.4  60.9   62.4  68  76.8    10
 ```
 
 In our tests fasterize was 2 to 5 times faster than
@@ -186,7 +186,7 @@ Compared with fasterize 1.1.0 and raster, the burn itself is as fast as
 before, or faster for many small polygons. In-memory output is slower,
 though, because terra keeps values in its own storage and copying them
 in is now a large share of the run time for big grids
-([\#60](https://github.com/hypertidy/fasterize/pull/60)). For large
+([\#61](https://github.com/hypertidy/fasterize/issues/61)). For large
 outputs write to a file.
 
 ## Which cells?
