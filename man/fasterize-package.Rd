@@ -5,7 +5,7 @@
 \alias{fasterize-package}
 \title{fasterize: Fast Polygon to Raster Conversion}
 \description{
-Fast rasterization of polygons to a 'terra' raster grid. Takes polygon vector or data frame objects (any geometry handled by 'wk', or a 'terra' vector) and is much faster than general purpose alternatives. There is support for setting the field used and background value, combining overlapping polygons, and splitting output into multiple layers. Uses the scan line algorithm attributed to Wylie et al. (1967) \doi{10.1145/1465611.1465619}. Note that repository originally was hosted at 'Github' 'ecohealthalliance/fasterize' but was migrated to 'hypertidy/fasterize' in March 2025, and can be found indexed on 'R universe' \url{https://cran.r-universe.dev/fasterize}.
+Fast rasterization of polygons to a 'terra' raster grid, in memory or written to file in blocks. Takes any polygon geometry handled by 'wk' (or a data frame with such a column) or a 'terra' vector. There is support for setting the burned value, combining overlapping polygons, splitting output into layers, and categorical output. Uses the scan line algorithm attributed to Wylie et al. (1967) \doi{10.1145/1465611.1465619}. The repository was originally hosted at 'GitHub' 'ecohealthalliance/fasterize' and was migrated to 'hypertidy/fasterize' in March 2025; development versions are on 'R-universe' \url{https://hypertidy.r-universe.dev/fasterize}.
 
 Fast polygons-to-raster conversion
 }
@@ -13,6 +13,7 @@ Fast polygons-to-raster conversion
 Useful links:
 \itemize{
   \item \url{https://github.com/hypertidy/fasterize}
+  \item \url{https://hypertidy.r-universe.dev/fasterize}
   \item Report bugs at \url{https://github.com/hypertidy/fasterize/issues}
 }
 
@@ -22,6 +23,7 @@ Useful links:
 
 Authors:
 \itemize{
+  \item Michael Sumner \email{mdsumner@gmail.com} (\href{https://orcid.org/0000-0002-2471-7511}{ORCID}) [contributor]
   \item Noam Ross \email{ross@ecohealthalliance.org} (\href{https://orcid.org/0000-0002-2136-0000}{ORCID}) (Original author)
 }
 

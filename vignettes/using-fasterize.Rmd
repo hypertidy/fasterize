@@ -101,8 +101,8 @@ where polygon edges cross the row centre and fills the cells between
 crossings. In our tests it was 2 to 5 times faster than
 `terra::rasterize()`, with the gap growing with grid size; see the
 [README](https://github.com/hypertidy/fasterize#performance) for a
-benchmark. For large outputs, write to a file: building an in-memory
-SpatRaster is a large share of the run time for big grids.
+benchmark. For very large outputs, write to a file so they never have to
+be held in memory.
 
 ## Which cells?
 

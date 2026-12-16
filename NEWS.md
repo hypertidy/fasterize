@@ -28,7 +28,7 @@
 
 * Clearer errors for a `field` or `by` column that is missing or not usable.
 
-* Polygon coordinates are now passed to the scanline as flat ring tables (from `wk::wk_coords()`, or `terra::geom()` for a SpatVector), which is faster for many small polygons. Unclosed rings are now closed rather than missing an edge.
+* Polygon coordinates are now passed to the scanline as flat ring tables (from `wk::wk_coords()`, or `terra::geom()` for a SpatVector), which is faster for many small polygons. Burned values are handed to terra as a plain vector, which roughly halves the cost of building the output. Unclosed rings are now closed rather than missing an edge.
 
 * Polygons that lie entirely outside the grid no longer touch undefined memory.
 

@@ -142,11 +142,10 @@ In our tests fasterize was 2 to 5 times faster than `terra::rasterize()`,
 with the gap growing with grid size. Both give the same cells (see below).
 
 Compared with fasterize 1.1.0 and raster, the burn itself is as fast as
-before, or faster for many small polygons. In-memory output is slower,
-though, because terra keeps values in its own storage and copying them in
-is now a large share of the run time for big grids
-([#61](https://github.com/hypertidy/fasterize/issues/61)). For large outputs
-write to a file.
+before, or faster for many small polygons. In-memory output is somewhat
+slower, because values are copied into terra's own storage
+([#61](https://github.com/hypertidy/fasterize/issues/61)). For very large
+outputs, writing to a file avoids holding them in memory at all.
 
 ## Which cells?
 

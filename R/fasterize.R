@@ -135,6 +135,7 @@ burn_terra <- function(input, raster, grid, fun, background, filename, overwrite
   on.exit(if (!done) try(terra::writeStop(out), silent = TRUE))
   for (i in seq_len(blocks$n)) {
     values <- burn_rows(input, grid, fun, background, row = blocks$row[i], nrows = blocks$nrows[i])
+    dim(values) <- NULL
     terra::writeValues(out, values, blocks$row[i], blocks$nrows[i])
   }
   out <- terra::writeStop(out)
