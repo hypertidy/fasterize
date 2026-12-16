@@ -20,6 +20,8 @@ void rasterize_polygon(arma::mat &raster, Rcpp::RObject polygon,
   //Create the list of all edges of the polygon, fill and sort it
   std::list<Edge> edges;
   edgelist(polygon, ras, edges);
+  // nothing to burn, e.g. polygon entirely outside the grid
+  if (edges.empty()) return;
   edges.sort(less_by_ystart());
 
   // Initialize an empty list of "active" edges

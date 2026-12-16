@@ -2,8 +2,6 @@
 
 export(fasterize)
 export(plot)
-export(raster)
 importFrom(Rcpp,sourceCpp)
-importFrom(raster,plot)
-importFrom(raster,raster)
+importFrom(terra,plot)
 useDynLib(fasterize)

@@ -1,5 +1,19 @@
 # fasterize dev
 
+* fasterize now uses terra rather than raster: the template should be a terra SpatRaster and a SpatRaster is returned, with `by` giving a multi-layer SpatRaster. raster is no longer a dependency.
+
+* raster package templates (RasterLayer, RasterBrick) still work and return raster objects as before, with a once-per-session deprecation message.
+
+* terra SpatVector objects are accepted as input, including their fields for `field` and `by`.
+
+* The `plot()` method is now re-exported from terra, and the `raster()` re-export has been removed.
+
+* Dropping non-polygon geometries now also drops their `field` and `by` values (previously this failed or misaligned values).
+
+* Clearer errors for a `field` or `by` column that is missing or not usable.
+
+* Polygons that lie entirely outside the grid no longer touch undefined memory.
+
 * Migrated home of repository to https://github.com/hypertidy/fasterize (issue #57). 
 
 # fasterize 1.1.0

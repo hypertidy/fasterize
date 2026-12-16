@@ -14,13 +14,12 @@ fasterize(
 )
 }
 \arguments{
-\item{sf}{a polygon vector or data frame object with a geometry column of POLYGON and/or
-MULTIPOLYGON (equivalent) objects.}
+\item{sf}{a polygon vector or data frame object with a geometry column of
+POLYGON and/or MULTIPOLYGON (equivalent) objects, or a terra SpatVector.}
 
-\item{raster}{A raster  object. Used as a template for the raster output.
-Can be created with \code{\link[raster:raster]{raster::raster()}}.
-The fasterize package provides a method to create a raster object from
-an polygon dataset.}
+\item{raster}{A terra SpatRaster used as a template for the output grid
+(extent, dimension, and crs). Any values or layers in the template are
+ignored. Can be created with \code{\link[terra:rast]{terra::rast()}}.}
 
 \item{field}{character (or numeric vector). The name of a column in \code{sf},
 providing a value for each of the polygons rasterized. If NULL (default),
@@ -31,25 +30,26 @@ will be used as the value given to the pixel.   (No recycling is done).}
 polygons. Currently takes "sum", "first", "last", "min", "max", "count", or
 "any".  Future versions may include more functions or the ability to pass
 custom R/C++ functions. If you need to summarize by a different function,
-use \verb{by=} to get a RasterBrick and then \code{\link[raster:stackApply]{raster::stackApply()}} or
-\code{\link[raster:calc]{raster::calc()}} to summarize.}
+use \verb{by=} to get a multi-layer output and then \code{\link[terra:app]{terra::app()}} to
+summarize.}
 
 \item{background}{numeric. Value to put in the cells that are not covered by
 any of the features of x. Default is NA.}
 
 \item{by}{character.  The name of a column in \code{sf} by which to aggregate
-layers.  If set, fasterize will return a RasterBrick with as many layers
-as unique values of the \code{by} column.}
+layers.  If set, fasterize will return a multi-layer SpatRaster with as
+many layers as unique values of the \code{by} column, named by those values in
+order of first appearance.}
 }
 \value{
-A raster of the same size, extent, resolution and projection as the
-provided raster template.
+A SpatRaster of the same size, extent, resolution and crs as the
+provided template.
 }
 \description{
 Rasterize set of polygons
 }
 \details{
-This is a high-performance replacement for \code{\link[raster:rasterize]{raster::rasterize()}}.
+This is a high-performance alternative to \code{\link[terra:rasterize]{terra::rasterize()}} for polygons.
 
 The algorithm is based on the method described in course materials provided
 by \href{https://labs.wsu.edu/wayne-cochran/}{Wayne O. Cochran}. The algorithm
@@ -58,7 +58,11 @@ Wylie et al. (1967) \doi{10.1145/1465611.1465619}.
 
 Note that original implementation worked only for sf dataframes of class "sf", but this
 now works for any polygon vector (sfc, wkt, wkb, geos) or dataframe with a polygon vector
-supported by the wk package handlers.
+supported by the wk package handlers, and terra SpatVector objects.
+
+Objects from the raster package (RasterLayer, RasterBrick) are still
+accepted as the template, in which case a raster package object is
+returned. This is deprecated: please use a terra SpatRaster.
 }
 \examples{
 library(wk)
@@ -69,7 +73,7 @@ p123 <- c(paste0("POLYGON ((-180 -20, -140 55, 10 0, -140 -60, -180 -20),",
             "POLYGON ((-125 0, 0 60, 40 5, 15 -45, -125 0))")
 pols <- data.frame(value = seq_along(p123), geometry = wk::as_wkt(p123))
 ex <- as.numeric(wk_bbox(pols))[c(1, 3, 2, 4)]
-r <- raster::raster(raster::extent(ex), res = 1)
+r <- terra::rast(terra::ext(ex), res = 1)
 r <- fasterize(pols, r, field = "value", fun="sum")
 plot(r)
 }

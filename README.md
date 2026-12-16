@@ -20,12 +20,12 @@ downloads](https://cranlogs.r-pkg.org/badges/fasterize)](https://www.r-pkg.org/p
 coverage](https://codecov.io/gh/hypertidy/fasterize/graph/badge.svg)](https://app.codecov.io/gh/hypertidy/fasterize)
 <!-- badges: end -->
 
-**fasterize** is a high-performance replacement for the `rasterize()`
-function in the [**raster**](https://cran.r-project.org/package=raster)
-package.
+**fasterize** is a high-performance polygon rasterizer, writing to a
+[**terra**](https://cran.r-project.org/package=terra) raster grid.
 
-Functionality is currently limited to rasterizing polygons in
-[**sf**](https://cran.r-project.org/package=sf)-type data frames.
+Functionality is limited to rasterizing polygons, from any geometry
+format handled by [**wk**](https://cran.r-project.org/package=wk) (sf,
+wkt, wkb, geos, …) or a terra SpatVector.
 
 ## Installation
 
@@ -43,32 +43,27 @@ devtools::install_github("hypertidy/fasterize")
 ```
 
 **fasterize** uses [**Rcpp**](https://cran.r-project.org/package=Rcpp)
-and thus requires a compile toolchain to install from source. Testing
-(and for normal use of sf objects) requires
-[**sf**](https://cran.r-project.org/package=sf), which requires GDAL,
-GEOS, and PROJ to be installed.
+and thus requires a compile toolchain to install from source. It depends
+on [**terra**](https://cran.r-project.org/package=terra), which requires
+GDAL, GEOS, and PROJ to be installed.
 
 ## Usage
 
-The main function, `fasterize()`, takes the same inputs as
-`raster::rasterize()` but currently has fewer options and is is limited
-to rasterizing polygons.
+The main function, `fasterize()`, takes polygons and a template
+SpatRaster, and returns a SpatRaster.
 
-A `raster()` and `plot()` methods for rasters are re-exported from the
-[raster package](https://cran.r-project.org/package=raster).
+The `plot()` method is re-exported from terra.
 
 ``` r
-library(raster)
 library(fasterize)
 library(wk)
-library(fasterize)
 p123 <- c(paste0("POLYGON ((-180 -20, -140 55, 10 0, -140 -60, -180 -20),", 
                   "(-150 -20, -100 -10, -110 20, -150 -20))"), 
              "POLYGON ((-10 0, 140 60, 160 0, 140 -55, -10 0))", 
              "POLYGON ((-125 0, 0 60, 40 5, 15 -45, -125 0))")
 pols <- data.frame(value = seq_along(p123), geometry = wk::as_wkt(p123))
 ex <- as.numeric(wk_bbox(pols))[c(1, 3, 2, 4)]
-r <- raster::raster(raster::extent(ex), res = 1)
+r <- terra::rast(terra::ext(ex), res = 1)
 r <- fasterize(pols, r, field = "value", fun="sum")
 plot(r)
 ```
@@ -81,17 +76,10 @@ Let’s compare `fasterize()` to `terra::rasterize()`:
 
 ``` r
 pols_t <- terra::vect(p123)
-```
-
-    #> dialect must be 'OGRSQL' or 'SQLITE', default value '' means 'OGRSQL'
-
-``` r
 pols_t$value <- 1:3
-#pols_r <-  as(pols_t, "Spatial")
 tr <- terra::rast(r)
 
 bench <- microbenchmark::microbenchmark(
- # rasterize = r <- raster::rasterize(pols_r, r, field = "value", fun="sum"),
   terrarize = tr <- terra::rasterize(pols_t, tr, field = "value", fun = "sum"),
   fasterize = f <- fasterize(pols, r, field = "value", fun="sum"),
   unit = "ms"
@@ -101,9 +89,9 @@ print(bench, digits = 3)
 ```
 
     #> Unit: milliseconds
-    #>       expr   min    lq   mean median     uq  max neval cld
-    #>  terrarize 9.464 9.761 11.306 10.022 10.375 82.0   100  a 
-    #>  fasterize 0.647 0.684  0.839  0.845  0.971  1.1   100   b
+    #>       expr   min    lq  mean median   uq   max neval
+    #>  terrarize 11.55 12.24 14.95  12.56 13.4 104.6   100
+    #>  fasterize  7.22  7.75  9.73   7.94  8.3  64.9   100
 
 How does `fasterize()` do on a large set of polygons? Here I download
 the IUCN shapefile for the ranges of all terrestrial mammals and
@@ -125,7 +113,7 @@ if(!dir.exists("Mammals_Terrestrial")) {
 
 ``` r
 mammal_shapes <- st_read("Mammals_Terrestrial")
-mammal_raster <- raster(mammal_shapes, res = 1/6)
+mammal_raster <- terra::rast(terra::ext(mammal_shapes), res = 1/6)
 bench2 <- microbenchmark::microbenchmark(
   mammals = mammal_raster <- fasterize(mammal_shapes, mammal_raster, fun="sum"),
   times=20, unit = "s")

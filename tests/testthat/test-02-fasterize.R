@@ -1,69 +1,79 @@
-
-context("fasterize")
-
-suppressPackageStartupMessages(library(raster))
-library(wk)
-pols_df <- structure(list(feature_id = c(1L, 1L, 1L, 1L, 1L, 1L, 1L, 1L, 1L, 2L, 2L, 2L, 2L, 2L, 3L, 3L, 3L, 3L, 3L), 
-                          part_id = c(1L, 1L, 1L, 1L, 1L, 1L, 1L, 1L, 1L, 2L, 2L, 2L, 2L, 2L, 3L, 3L, 3L, 3L, 3L), 
-                          ring_id = c(1L, 1L, 1L, 1L, 1L, 2L, 2L, 2L, 2L, 3L,  3L, 3L, 3L, 3L, 4L, 4L, 4L, 4L, 4L), 
-                          x = c(-180, -140, 10, -140,  -180, -150, -100, -110, -150, -10, 140, 160, 140, -10, -125, 0, 40, 15, -125), 
-                          y = c(-20, 55, 0, -60, -20, -20, -10, 20, -20, 0, 60, 0, -55, 0, 0, 60, 5, -45, 0)), row.names = c(NA, 19L), class = "data.frame")
-pols_df$xy <- wk::xy(pols_df$x, pols_df$y)
-pols <- data.frame(value = 1:3, geometry = wk::wk_polygon(pols_df, feature_id = pols_df$feature_id, ring_id = pols_df$ring_id, part_id = pols_df$part_id))
-ex <- as.numeric(wk::wk_bbox(pols))[c(1, 3, 2, 4)]
-r <- raster::raster(raster::extent(ex), res = 1)
-
-
-test_that("fasterize works", {
-
-  expect_error(f <- fasterize(pols, r, field = "value", fun="sum"), NA)
-  expect_error(f <- fasterize(pols, r, fun="sum"), NA)
-  expect_s4_class(f, 'RasterLayer')
+test_that("fasterize returns a SpatRaster on the template grid", {
+  r <- terra::rast(r1, nlyrs = 3, vals = 0)
+  f <- fasterize(pols, r, field = "value", fun = "sum")
+  expect_s4_class(f, "SpatRaster")
+  expect_equal(terra::nlyr(f), 1)
+  expect_equal(names(f), "layer")
+  expect_true(terra::compareGeom(f, r1))
 })
+
+vals <- 1:3
+funs <- c("sum", "first", "last", "min", "max", "count", "any")
+outval <- c(sum(vals), vals[1], vals[3], min(vals), max(vals), length(vals), 1)
+
+for (i in seq_along(funs)) {
+  test_that(paste(funs[i], "function works"), {
+    rastout <- fasterize(pols, r1, field = "value", fun = funs[i])
+    expect_equal(cell(rastout, 60, 172), outval[i])
+  })
+}
 
 test_that("non-NA background values allowed", {
-  bg <- 20
-  expect_error(
-    f0 <- fasterize(pols, r, field = "value", fun="last", background = bg), NA)
-  expect_equal(unname(f0[1,1]), bg)
-  expect_equal(f0@data@max, max(bg, max(pols$value)))
-  expect_equal(f0@data@min, min(bg, min(pols$value)))
+  f0 <- fasterize(pols, r1, field = "value", fun = "last", background = 20)
+  expect_equal(cell(f0, 1, 1), 20)
+  expect_false(anyNA(terra::values(f0)))
 })
 
-# Currently rounding differences between libraries (I think) cause these
-# failures.
-#
-# test_that("fasterize produces the same output as rasterize", {
-#   library(raster)
-#   r <- raster(pols, res = 1)
-#   pols_sp <- as(pols, "Spatial")
-#   r <- raster::rasterize(pols_sp, r, field = "value", fun="sum")
-#   f <- fasterize(pols, r, field = "value", fun="sum")
-#   expect_identical(as.matrix(r), as.matrix(f))
-# #   which(as.matrix(r) != as.matrix(f) |
-# #         is.na(as.matrix(r)) != is.na(as.matrix(f)),
-# #         arr.ind = TRUE)
-# #   plot(r != f | is.na(r) != is.na(f))
-# #   plot(r-f)
-# #   plot(r)
-# # })
+test_that("'by' argument gives one named layer per unique value", {
+  rb <- fasterize(pols, r1, field = "value", fun = "sum", by = "by_1")
+  expect_equal(names(rb), unique(pols$by_1))
+  expect_equal(terra::nlyr(rb), length(unique(pols$by_1)))
+})
+
+test_that("'by' layers are equivalent to layers generated separately", {
+  rba <- fasterize(pols, r1, field = "value", fun = "sum", by = "value")
+  for (i in seq_len(nrow(pols))) {
+    expect_equal(
+      terra::values(rba[[i]], mat = FALSE),
+      terra::values(fasterize(pols[i, ], r1, field = "value", fun = "sum"), mat = FALSE)
+    )
+  }
+})
+
+test_that("'by' can handle non-character fields", {
+  rb_n <- fasterize(pols, r1, field = "value", fun = "sum", by = "by_2")
+  rb_f <- fasterize(pols, r1, field = "value", fun = "sum", by = "by_3")
+  expect_equal(names(rb_n), unique(as.character(pols$by_2)))
+  expect_equal(names(rb_f), unique(as.character(pols$by_3)))
+})
+
+test_that("non-NA background values allowed with by", {
+  f0 <- fasterize(pols, r1, field = "value", background = 20, by = "by_1")
+  expect_equal(cell(f0, 1, 1, layer = 1), 20)
+  expect_equal(cell(f0, 1, 1, layer = 2), 20)
+})
 
 test_that("values are correct when polygons extend beyond raster", {
-  r1 <- raster(extent(c(-180, 180, -60, 60)), res=1)
-  f1 <- fasterize(pols, r1, field = "value", fun="sum")
-  r2 <- raster(extent(c(130, 150, -60, 0)), res=1)
-  f2 <- fasterize(pols, r2, field = "value", fun="sum")
-  r3 <- raster(extent(c(-150, -130, -60, 0)), res=1)
-  f3 <- fasterize(pols, r3, field = "value", fun="sum")
-  expect_equal(extent(r2), extent(f2))
-  f1c <- crop(f1, f2)
-  expect_equal(getValues(f1c), getValues(f2))
-  f1d <- crop(f1, f3)
-  expect_equal(getValues(f1d), getValues(f3))
-  # which(as.matrix(f1c) != as.matrix(f2) |
-  #       is.na(as.matrix(f1c)) != is.na(as.matrix(f2)),
-  #       arr.ind = TRUE)
-  # plot(f1c != f2 | is.na(f1c) != is.na(f2))
+  f1 <- fasterize(pols, r1, field = "value", fun = "sum")
+  for (e in list(c(130, 150, -60, 0), c(-150, -130, -60, 0))) {
+    r2 <- terra::rast(terra::ext(e), res = 1, crs = "")
+    f2 <- fasterize(pols, r2, field = "value", fun = "sum")
+    expect_equal(as.vector(terra::ext(f2)), as.vector(terra::ext(r2)))
+    expect_equal(terra::values(terra::crop(f1, f2)), terra::values(f2))
+  }
 })
 
+test_that("polygons entirely outside the grid burn nothing", {
+  x <- wk::wkt(c("POLYGON ((0 100, 5 100, 5 110, 0 100))", "POLYGON EMPTY"))
+  expect_true(all(is.na(terra::values(fasterize(x, r1)))))
+})
 
+test_that("template crs is kept", {
+  r <- terra::rast(terra::ext(0, 10, 0, 10), res = 1, crs = "EPSG:3857")
+  expect_equal(terra::crs(fasterize(pols, r)), terra::crs(r))
+})
+
+test_that("rotated rasters not supported", {
+  local_mocked_bindings(is.rotated = function(x) TRUE, .package = "terra")
+  expect_snapshot(error = TRUE, fasterize(pols, r1))
+})

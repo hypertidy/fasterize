@@ -16,6 +16,7 @@ void edgelist(Rcpp::RObject polygon, RasterInfo &ras, std::list<Edge> &edges) {
   case REALSXP: {
     //if the object is numeric, it an Nx2 matrix of polygon nodes.
     Rcpp::NumericMatrix poly(polygon);
+    if (poly.nrow() < 2) break;  // degenerate ring, no edges
     nr_poly = static_cast<size_t>(poly.nrow() - 1);
     //Add edge to list if it's not horizontal and is in the raster
     for(i = 0; i < nr_poly; ++i) {
