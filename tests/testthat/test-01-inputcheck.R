@@ -74,3 +74,22 @@ test_that("the old argument name 'sf' still works", {
     terra::values(fasterize(pols, r1, field = "value"))
   )
 })
+
+test_that("default field is the polygon index in x, counting dropped geometries", {
+  x <- wk::wkt(c("POINT (0 0)", as.character(pols$geometry)))
+  expect_snapshot(out <- fasterize(x, r1, fun = "first"))
+  expect_identical(
+    terra::values(out),
+    terra::values(fasterize(pols$geometry, r1, field = 2:4, fun = "first"))
+  )
+  expect_equal(sort(unique(terra::values(out, mat = FALSE))), 2:4)
+})
+
+test_that("a single field value is recycled", {
+  out <- fasterize(pols, r1, field = 1, fun = "sum")
+  expect_identical(
+    terra::values(out),
+    terra::values(fasterize(pols, r1, field = rep(1, 3), fun = "sum"))
+  )
+  expect_equal(max(terra::values(out), na.rm = TRUE), 3)
+})

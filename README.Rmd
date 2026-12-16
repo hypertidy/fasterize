@@ -118,7 +118,7 @@ if(!dir.exists("Mammals_Terrestrial")) {
 mammal_shapes <- st_read("Mammals_Terrestrial")
 mammal_raster <- terra::rast(terra::ext(mammal_shapes), res = 1/6)
 bench2 <- microbenchmark::microbenchmark(
-  mammals = mammal_raster <- fasterize(mammal_shapes, mammal_raster, fun="sum"),
+  mammals = mammal_raster <- fasterize(mammal_shapes, mammal_raster, fun = "count"),
   times=20, unit = "s")
 print(bench2, digits=3)
 par(mar=c(0,0.5,0,0.5))

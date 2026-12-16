@@ -6,6 +6,8 @@
 
 * raster package templates (RasterLayer, RasterBrick) still work and return raster objects as before, with a once-per-session deprecation message.
 
+* BREAKING: with the default `field = NULL`, `fasterize()` now burns each polygon's index in `x` (row number) rather than 1, so cell values identify polygons (#51). Use `field = 1` for the previous behaviour; a single `field` value is now recycled.
+
 * `fasterize()`'s first argument is now `x` (was `sf`), reflecting that any wk-handleable geometry is accepted; `sf = ` still works.
 
 * terra SpatVector objects are accepted as input, including their fields for `field` and `by`.

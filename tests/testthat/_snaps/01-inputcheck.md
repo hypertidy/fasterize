@@ -35,7 +35,7 @@
       fasterize(pols, r1, field = 1:2)
     Condition
       Error:
-      ! 'field' must be a column name or a vector with one value per geometry
+      ! 'field' must be a column name, a single value, or a vector with one value per geometry
 
 ---
 
@@ -68,4 +68,11 @@
     Condition
       Error:
       ! 'fun' has an invalid value: yo. See ?fasterize for allowed values
+
+# default field is the polygon index in x, counting dropped geometries
+
+    Code
+      out <- fasterize(x, r1, fun = "first")
+    Message
+      removing 1 geometries that are not polygon or multipolygon equivalent
 

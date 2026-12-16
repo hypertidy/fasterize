@@ -27,9 +27,11 @@ or MULTIPOLYGON are dropped with a message.}
 ignored. Can be created with \code{\link[terra:rast]{terra::rast()}}.}
 
 \item{field}{character (or numeric vector). The name of a column in \code{x},
-providing a value for each of the polygons rasterized. If NULL (default),
-all polygons will be given a value of 1.  If a numeric vector this value
-will be used as the value given to the pixel.   (No recycling is done).}
+providing a value for each of the polygons rasterized, or a numeric
+vector of values, one per geometry or a single value for all (e.g.
+\code{field = 1} for a mask). If NULL (default), each polygon burns its index
+in \code{x} (its row number, counting any dropped non-polygon geometries), so
+cell values identify polygons, e.g. \code{x[value, ]}.}
 
 \item{fun}{character. The name of a function by which to combine overlapping
 polygons. Currently takes "sum", "first", "last", "min", "max", "count", or

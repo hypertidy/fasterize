@@ -25,9 +25,11 @@
 #'   (extent, dimension, and crs). Any values or layers in the template are
 #'   ignored. Can be created with [terra::rast()].
 #' @param field character (or numeric vector). The name of a column in `x`,
-#' providing a value for each of the polygons rasterized. If NULL (default),
-#' all polygons will be given a value of 1.  If a numeric vector this value
-#' will be used as the value given to the pixel.   (No recycling is done). 
+#'   providing a value for each of the polygons rasterized, or a numeric
+#'   vector of values, one per geometry or a single value for all (e.g.
+#'   `field = 1` for a mask). If NULL (default), each polygon burns its index
+#'   in `x` (its row number, counting any dropped non-polygon geometries), so
+#'   cell values identify polygons, e.g. `x[value, ]`.
 #' @param fun character. The name of a function by which to combine overlapping
 #' polygons. Currently takes "sum", "first", "last", "min", "max", "count", or
 #' "any".  Future versions may include more functions or the ability to pass
@@ -204,15 +206,17 @@ burn_rows <- function(input, grid, fun = "last", background = NA_real_,
 
 field_values <- function(data, field, n) {
   if (is.null(field)) {
-    return(rep(1, n))
+    return(as.numeric(seq_len(n)))
   }
   if (is.character(field) && length(field) == 1L) {
     if (!field %in% names(data)) {
       stop(sprintf("field '%s' not found in 'x'", field), call. = FALSE)
     }
     field <- data[[field]]
+  } else if (length(field) == 1L) {
+    field <- rep(field, n)
   } else if (length(field) != n) {
-    stop("'field' must be a column name or a vector with one value per geometry", call. = FALSE)
+    stop("'field' must be a column name, a single value, or a vector with one value per geometry", call. = FALSE)
   }
   if (is.factor(field)) field <- as.integer(field)
   if (!is.numeric(field) && !is.logical(field)) {
