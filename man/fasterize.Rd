@@ -39,11 +39,10 @@ field gives a categorical SpatRaster (see \code{\link[terra:levels]{terra::level
 factor, "count" and "any" give plain numeric output).}
 
 \item{fun}{character. The name of a function by which to combine overlapping
-polygons. Currently takes "sum", "first", "last", "min", "max", "count", or
-"any".  Future versions may include more functions or the ability to pass
-custom R/C++ functions. If you need to summarize by a different function,
-use \verb{by=} to get a multi-layer output and then \code{\link[terra:app]{terra::app()}} to
-summarize.}
+polygons. One of "sum", "mean", "first", "last", "min", "max", "count",
+or "any". "mean" is the mean of the non-NA \code{field} values of the polygons
+covering a cell. If you need to summarize by a different function, use
+\verb{by=} to get a multi-layer output and then \code{\link[terra:app]{terra::app()}} to summarize.}
 
 \item{background}{numeric. Value to put in the cells that are not covered by
 any of the features of x. Default is NA.}
@@ -90,8 +89,19 @@ Wylie et al. (1967) \doi{10.1145/1465611.1465619}.
 
 Polygons may be any geometry vector handled by the wk package (e.g.
 \code{\link[wk:wkt]{wk::wkt()}}, \code{\link[wk:wkb]{wk::wkb()}}, geos geometry), a data frame with such a geometry
-column, or a terra SpatVector. A cell is burned when its centre is inside a
-polygon.
+column, or a terra SpatVector.
+
+A cell is burned when its centre is inside a polygon, as in
+\code{\link[terra:rasterize]{terra::rasterize()}} and GDAL rasterize (without "touches"/"ALL_TOUCHED").
+Results agree with those cell for cell, except for cells whose centre
+falls exactly on a polygon edge, where tie-breaking differs. That only
+happens when vertices align exactly with cell centres (e.g. integer
+coordinates on a grid of whole-unit cells, offset by half a cell). For
+partial coverage of boundary cells see the exactextractr or controlledburn
+packages.
+
+Polygons are not transformed: \code{x} should be in the crs of \code{raster}, and a
+warning is given if both have a crs and they differ.
 
 Objects from the raster package (RasterLayer, RasterBrick) are still
 accepted as the template, in which case a raster package object is

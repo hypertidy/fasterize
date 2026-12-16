@@ -11,8 +11,19 @@
 #'
 #' Polygons may be any geometry vector handled by the wk package (e.g.
 #' [wk::wkt()], [wk::wkb()], geos geometry), a data frame with such a geometry
-#' column, or a terra SpatVector. A cell is burned when its centre is inside a
-#' polygon.
+#' column, or a terra SpatVector.
+#'
+#' A cell is burned when its centre is inside a polygon, as in
+#' [terra::rasterize()] and GDAL rasterize (without "touches"/"ALL_TOUCHED").
+#' Results agree with those cell for cell, except for cells whose centre
+#' falls exactly on a polygon edge, where tie-breaking differs. That only
+#' happens when vertices align exactly with cell centres (e.g. integer
+#' coordinates on a grid of whole-unit cells, offset by half a cell). For
+#' partial coverage of boundary cells see the exactextractr or controlledburn
+#' packages.
+#'
+#' Polygons are not transformed: `x` should be in the crs of `raster`, and a
+#' warning is given if both have a crs and they differ.
 #'
 #' Objects from the raster package (RasterLayer, RasterBrick) are still
 #' accepted as the template, in which case a raster package object is
@@ -36,11 +47,10 @@
 #'   `fun` "first" or "last" ("min" and "max" are also allowed for an ordered
 #'   factor, "count" and "any" give plain numeric output).
 #' @param fun character. The name of a function by which to combine overlapping
-#' polygons. Currently takes "sum", "first", "last", "min", "max", "count", or
-#' "any".  Future versions may include more functions or the ability to pass
-#' custom R/C++ functions. If you need to summarize by a different function,
-#' use `by=` to get a multi-layer output and then [terra::app()] to
-#' summarize.
+#' polygons. One of "sum", "mean", "first", "last", "min", "max", "count",
+#' or "any". "mean" is the mean of the non-NA `field` values of the polygons
+#' covering a cell. If you need to summarize by a different function, use
+#' `by=` to get a multi-layer output and then [terra::app()] to summarize.
 #' @param background numeric. Value to put in the cells that are not covered by
 #' any of the features of x. Default is NA.
 #' @param by character.  The name of a column in `x` by which to aggregate
@@ -96,7 +106,11 @@ fasterize <- function(x, raster, field = NULL, fun = "last", background = NA_rea
   check_fun(fun)
   input <- burn_input(x, field, by)
   input <- check_categorical(input, fun)
-  if (missing(raster)) raster <- default_grid(x)
+  if (missing(raster)) {
+    raster <- default_grid(x)
+  } else {
+    check_crs(x, raster)
+  }
   grid <- grid_spec(raster)
   if (inherits(raster, "SpatRaster")) {
     return(burn_terra(input, raster, grid, fun, background, filename, overwrite, wopt))
@@ -138,7 +152,7 @@ burn_terra <- function(input, raster, grid, fun, background, filename, overwrite
 }
 
 check_fun <- function(fun) {
-  ok <- c("sum", "first", "last", "min", "max", "count", "any")
+  ok <- c("sum", "mean", "first", "last", "min", "max", "count", "any")
   if (!is.character(fun) || length(fun) != 1L || !fun %in% ok) {
     stop(sprintf("'fun' has an invalid value: %s. See ?fasterize for allowed values", format(fun)[1L]), call. = FALSE)
   }
@@ -269,10 +283,10 @@ check_categorical <- function(input, fun) {
     input$levels <- NULL
     return(input)
   }
-  if (fun == "sum" || (fun %in% c("min", "max") && !input$ordered)) {
+  if (fun %in% c("sum", "mean") || (fun %in% c("min", "max") && !input$ordered)) {
     stop(sprintf(
       "fun = '%s' is not meaningful for a factor or character field, use 'first' or 'last'%s",
-      fun, if (fun == "sum") "" else " (or an ordered factor)"
+      fun, if (fun %in% c("sum", "mean")) "" else " (or an ordered factor)"
     ), call. = FALSE)
   }
   input
@@ -304,9 +318,7 @@ default_grid <- function(x, size = 256L) {
     crs <- terra::crs(x)
   } else {
     e <- as.numeric(wk::wk_bbox(x))[c(1L, 3L, 2L, 4L)]
-    crs <- wk::wk_crs(x)
-    crs <- if (is.null(crs)) NA_character_ else wk::wk_crs_proj_definition(crs)
-    if (is.na(crs)) crs <- ""
+    crs <- x_crs(x)
   }
   wh <- c(e[2L] - e[1L], e[4L] - e[3L])
   if (!all(is.finite(e)) || any(wh <= 0)) {
@@ -314,6 +326,29 @@ default_grid <- function(x, size = 256L) {
   }
   dm <- as.integer(ceiling(size * wh / max(wh)))
   terra::rast(terra::ext(e), ncols = dm[1L], nrows = dm[2L], crs = crs)
+}
+
+## crs of x as a string terra understands, "" if none
+x_crs <- function(x) {
+  if (inherits(x, "SpatVector")) {
+    return(terra::crs(x))
+  }
+  crs <- wk::wk_crs(x)
+  crs <- if (is.null(crs)) NA_character_ else wk::wk_crs_proj_definition(crs)
+  if (is.na(crs)) "" else crs
+}
+
+## x is never transformed, warn if both crs are set and differ (#48)
+check_crs <- function(x, raster) {
+  if (!inherits(raster, "SpatRaster")) {
+    return(invisible())
+  }
+  crs_x <- x_crs(x)
+  crs_r <- terra::crs(raster)
+  if (nzchar(crs_x) && nzchar(crs_r) && !isTRUE(terra::same.crs(crs_x, crs_r))) {
+    warning("'x' and 'raster' have different crs, 'x' is not transformed", call. = FALSE)
+  }
+  invisible()
 }
 
 ## extent (xmin, xmax, ymin, ymax) and dimension (nrow, ncol) of a template

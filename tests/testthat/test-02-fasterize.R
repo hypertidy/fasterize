@@ -104,3 +104,29 @@ test_that("a degenerate extent needs a template", {
   flat <- wk::wkt("POLYGON ((0 0, 1 0, 2 0, 0 0))")
   expect_snapshot(error = TRUE, fasterize(flat))
 })
+
+test_that("mean is sum over count, ignoring NA field values", {
+  s <- terra::values(fasterize(pols, r1, field = "value", fun = "sum"))
+  n <- terra::values(fasterize(pols, r1, field = "value", fun = "count"))
+  m <- fasterize(pols, r1, field = "value", fun = "mean")
+  expect_equal(terra::values(m), s / n)
+  expect_equal(cell(m, 60, 172), 2)
+  m_na <- fasterize(pols$geometry, r1, field = c(1, NA, 3), fun = "mean")
+  expect_equal(cell(m_na, 60, 172), 2)
+  expect_equal(
+    terra::values(fasterize(pols, r1, field = "value", fun = "mean", by = "by_1")),
+    terra::values(fasterize(pols, r1, field = "value", fun = "sum", by = "by_1")) /
+      terra::values(fasterize(pols, r1, field = "value", fun = "count", by = "by_1"))
+  )
+  expect_snapshot(error = TRUE, fasterize(pols, r1, field = "by_3", fun = "mean"))
+})
+
+test_that("a crs mismatch between x and the template is a warning", {
+  x <- wk::wkt(as.character(pols$geometry), crs = "EPSG:4326")
+  with_crs <- \(crs) terra::rast(terra::ext(r1), nrows = nrow(r1), ncols = ncol(r1), crs = crs)
+  r_merc <- with_crs("EPSG:3857")
+  expect_snapshot(out <- fasterize(x, r_merc))
+  expect_no_warning(fasterize(x, with_crs("EPSG:4326")))
+  expect_no_warning(fasterize(x, r1))
+  expect_no_warning(fasterize(pols, r_merc))
+})

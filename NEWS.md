@@ -8,6 +8,12 @@
 
 * A factor or character `field` now gives a categorical SpatRaster with levels (#24, #26). Only `fun = "first"` or `"last"` (or `"min"`/`"max"` for an ordered factor) are allowed, and `"sum"` on a factor is now an error. With `filename`, the levels are on the returned object but are not saved in the file.
 
+* `fasterize()` gains `fun = "mean"`, the mean of the non-NA `field` values of polygons covering a cell (#18).
+
+* `fasterize()` warns when `x` and the template both have a crs and they differ; `x` is never transformed (#48).
+
+* The documentation now describes the cell-centre rule and the only cases where results differ from `terra::rasterize()` or GDAL rasterize: cells whose centre falls exactly on a polygon edge (#6, #19).
+
 * raster package templates (RasterLayer, RasterBrick) still work and return raster objects as before, with a once-per-session deprecation message.
 
 * BREAKING: with the default `field = NULL`, `fasterize()` now burns each polygon's index in `x` (row number) rather than 1, so cell values identify polygons (#51). Use `field = 1` for the previous behaviour; a single `field` value is now recycled.

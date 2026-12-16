@@ -39,7 +39,10 @@ Rcpp::NumericMatrix fasterize_cpp(Rcpp::NumericVector &x,
 
   RasterInfo ras(grid[0], grid[1], grid[2], grid[3],
                  dimension[0], dimension[1]);
-  PixelFn pixel_function = set_pixelfn(fun);
+  // mean is a sum and a count, divided at the end
+  bool mean = (fun == "mean");
+  PixelFn pixel_function = set_pixelfn(mean ? "sum" : fun);
+  PixelFn count_function = set_pixelfn("count");
 
   if (row0 < 0 || nrows < 1 ||
       static_cast<arma::uword>(row0) + static_cast<arma::uword>(nrows) > ras.nrow) {
@@ -54,6 +57,11 @@ Rcpp::NumericMatrix fasterize_cpp(Rcpp::NumericVector &x,
   arma::cube raster_array(out.begin(), ras.ncol, nrows, n_layers,
                           false, true);
   raster_array.fill(NA_REAL);
+  arma::cube count_array;
+  if (mean) {
+    count_array.set_size(ras.ncol, nrows, n_layers);
+    count_array.fill(NA_REAL);
+  }
 
   R_xlen_t n_poly = poly_ring_start.size() - 1;
   for (R_xlen_t i = 0; i < n_poly; ++i) {
@@ -61,8 +69,19 @@ Rcpp::NumericMatrix fasterize_cpp(Rcpp::NumericVector &x,
     edgelist(x.begin(), y.begin(), ring_start.begin(),
              poly_ring_start[i], poly_ring_start[i + 1], ras, edges);
     double value = field_vals[i];
+    if (mean) {
+      if (R_IsNA(value)) continue;  // mean of the non-NA values
+      std::list<Edge> count_edges(edges);  // rasterize_polygon consumes edges
+      rasterize_polygon(count_array.slice(layer[i]), count_edges, value,
+                        ras, count_function, y0, y1);
+    }
     rasterize_polygon(raster_array.slice(layer[i]), edges, value,
                       ras, pixel_function, y0, y1);
+  }
+
+  if (mean) {
+    // uncovered cells are NA in both, NA / NA stays NA
+    raster_array /= count_array;
   }
 
   if (!R_IsNA(background)) {

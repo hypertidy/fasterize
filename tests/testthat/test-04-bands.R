@@ -13,7 +13,7 @@ expect_bands_match <- function(input, grid, bands = c(1L, 7L, 64L), ...) {
   }
 }
 
-funs <- c("sum", "first", "last", "min", "max", "count", "any")
+funs <- c("sum", "mean", "first", "last", "min", "max", "count", "any")
 
 test_that("banded burns match a full burn, polygons overrunning an odd grid", {
   grid <- grid_spec(terra::rast(terra::ext(-170, 150, -50, 70), nrows = 97, ncols = 333))
