@@ -59,7 +59,13 @@
 #' @export
 fasterize <- function(sf, raster, field = NULL, fun = "last", background = NA_real_, by = NULL) {
   grid <- grid_spec(raster)
+  input <- burn_input(sf, field, by)
+  values <- burn_rows(input, grid, fun, background)
+  grid_output(raster, values, input$layer_names, multi = !is.null(by))
+}
 
+## polygons as sfc, with one value and one 0-based output layer per polygon
+burn_input <- function(sf, field = NULL, by = NULL) {
   if (inherits(sf, "SpatVector")) {
     data <- terra::values(sf)
     geom <- wk::wkb(terra::geom(sf, wkb = TRUE))
@@ -74,7 +80,7 @@ fasterize <- function(sf, raster, field = NULL, fun = "last", background = NA_re
   by_vals <- by_values(data, by, n)
 
   bad <- !types %in% c(3, 6)
-  if (all(bad)) stop("no polygon geometries to fasterize")
+  if (all(bad)) stop("no polygon geometries to fasterize", call. = FALSE)
 
   ## sfc lists of POLYGON/MULTIPOLYGON are what the scanline code walks
   polygons <- wk::wk_handle(geom, wk::sfc_writer())
@@ -93,12 +99,18 @@ fasterize <- function(sf, raster, field = NULL, fun = "last", background = NA_re
     layer <- match(by_vals, layer_names) - 1L
     layer_names[is.na(layer_names)] <- "NA"
   }
+  list(polygons = polygons, values = vals, layer = layer, layer_names = layer_names)
+}
 
-  values <- fasterize_cpp(
-    polygons, vals, layer, length(layer_names),
-    grid$extent, grid$dimension, fun, as.numeric(background)
+## burn grid rows row:(row + nrows - 1) (1-based, as terra::writeValues),
+## returns a (nrows * ncol) x nlayer matrix
+burn_rows <- function(input, grid, fun = "last", background = NA_real_,
+                      row = 1L, nrows = grid$dimension[1L] - row + 1L) {
+  fasterize_cpp(
+    input$polygons, input$values, input$layer, length(input$layer_names),
+    grid$extent, grid$dimension, fun, as.numeric(background),
+    as.integer(row - 1L), as.integer(nrows)
   )
-  grid_output(raster, values, layer_names, multi = !is.null(by))
 }
 
 field_values <- function(data, field, n) {

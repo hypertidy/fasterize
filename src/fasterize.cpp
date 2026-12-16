@@ -14,9 +14,11 @@
 // n_layers:   number of output layers
 // grid:       xmin, xmax, ymin, ymax of the target grid
 // dimension:  nrow, ncol of the target grid
+// row0:       first grid row to burn (0-based)
+// nrows:      number of grid rows to burn
 //
-// Returns a numeric matrix of ncell x n_layers, cells in row-major order
-// (the cell order used by terra and raster).
+// Returns a numeric matrix of (nrows * ncol) x n_layers, cells in row-major
+// order (the cell order used by terra and raster).
 
 // [[Rcpp::export]]
 Rcpp::NumericMatrix fasterize_cpp(Rcpp::List &polygons,
@@ -25,24 +27,33 @@ Rcpp::NumericMatrix fasterize_cpp(Rcpp::List &polygons,
                                   int n_layers,
                                   Rcpp::NumericVector &grid,
                                   Rcpp::IntegerVector &dimension,
-                                  std::string fun = "last",
-                                  double background = NA_REAL) {
+                                  std::string fun,
+                                  double background,
+                                  int row0,
+                                  int nrows) {
 
   RasterInfo ras(grid[0], grid[1], grid[2], grid[3],
                  dimension[0], dimension[1]);
   PixelFn pixel_function = set_pixelfn(fun);
 
-  Rcpp::NumericMatrix out(ras.nrow * ras.ncol, n_layers);
+  if (row0 < 0 || nrows < 1 ||
+      static_cast<arma::uword>(row0) + static_cast<arma::uword>(nrows) > ras.nrow) {
+    Rcpp::stop("row window is outside the grid");
+  }
+  arma::uword y0 = static_cast<arma::uword>(row0);
+  arma::uword y1 = y0 + static_cast<arma::uword>(nrows);
+
+  Rcpp::NumericMatrix out(static_cast<R_xlen_t>(nrows) * ras.ncol, n_layers);
   // Share memory with the output; armadillo is column-major so (ncol, nrow)
   // gives row-major cell order per layer.
-  arma::cube raster_array(out.begin(), ras.ncol, ras.nrow, n_layers,
+  arma::cube raster_array(out.begin(), ras.ncol, nrows, n_layers,
                           false, true);
   raster_array.fill(NA_REAL);
 
   for (R_xlen_t i = 0; i < polygons.size(); ++i) {
     double value = field_vals[i];
     rasterize_polygon(raster_array.slice(layer[i]), polygons[i], value,
-                      ras, pixel_function);
+                      ras, pixel_function, y0, y1);
   }
 
   if (!R_IsNA(background)) {

@@ -3,7 +3,7 @@
     Code
       fasterize(lines, r1)
     Condition
-      Error in `fasterize()`:
+      Error:
       ! no polygon geometries to fasterize
 
 ---
@@ -11,7 +11,7 @@
     Code
       fasterize(data.frame(value = 1, g = lines), r1)
     Condition
-      Error in `fasterize()`:
+      Error:
       ! no polygon geometries to fasterize
 
 # non-polygons are dropped along with their field and by values

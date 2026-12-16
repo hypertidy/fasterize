@@ -12,8 +12,8 @@ Rcpp::Rostream<false>& Rcpp::Rcerr = Rcpp::Rcpp_cerr_get();
 #endif
 
 // fasterize_cpp
-Rcpp::NumericMatrix fasterize_cpp(Rcpp::List& polygons, Rcpp::NumericVector& field_vals, Rcpp::IntegerVector& layer, int n_layers, Rcpp::NumericVector& grid, Rcpp::IntegerVector& dimension, std::string fun, double background);
-RcppExport SEXP _fasterize_fasterize_cpp(SEXP polygonsSEXP, SEXP field_valsSEXP, SEXP layerSEXP, SEXP n_layersSEXP, SEXP gridSEXP, SEXP dimensionSEXP, SEXP funSEXP, SEXP backgroundSEXP) {
+Rcpp::NumericMatrix fasterize_cpp(Rcpp::List& polygons, Rcpp::NumericVector& field_vals, Rcpp::IntegerVector& layer, int n_layers, Rcpp::NumericVector& grid, Rcpp::IntegerVector& dimension, std::string fun, double background, int row0, int nrows);
+RcppExport SEXP _fasterize_fasterize_cpp(SEXP polygonsSEXP, SEXP field_valsSEXP, SEXP layerSEXP, SEXP n_layersSEXP, SEXP gridSEXP, SEXP dimensionSEXP, SEXP funSEXP, SEXP backgroundSEXP, SEXP row0SEXP, SEXP nrowsSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
     Rcpp::RNGScope rcpp_rngScope_gen;
@@ -25,13 +25,15 @@ BEGIN_RCPP
     Rcpp::traits::input_parameter< Rcpp::IntegerVector& >::type dimension(dimensionSEXP);
     Rcpp::traits::input_parameter< std::string >::type fun(funSEXP);
     Rcpp::traits::input_parameter< double >::type background(backgroundSEXP);
-    rcpp_result_gen = Rcpp::wrap(fasterize_cpp(polygons, field_vals, layer, n_layers, grid, dimension, fun, background));
+    Rcpp::traits::input_parameter< int >::type row0(row0SEXP);
+    Rcpp::traits::input_parameter< int >::type nrows(nrowsSEXP);
+    rcpp_result_gen = Rcpp::wrap(fasterize_cpp(polygons, field_vals, layer, n_layers, grid, dimension, fun, background, row0, nrows));
     return rcpp_result_gen;
 END_RCPP
 }
 
 static const R_CallMethodDef CallEntries[] = {
-    {"_fasterize_fasterize_cpp", (DL_FUNC) &_fasterize_fasterize_cpp, 8},
+    {"_fasterize_fasterize_cpp", (DL_FUNC) &_fasterize_fasterize_cpp, 10},
     {NULL, NULL, 0}
 };
 
