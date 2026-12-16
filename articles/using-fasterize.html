@@ -31,7 +31,7 @@
       </button>
       <span class="navbar-brand">
         <a class="navbar-link" href="../index.html">fasterize</a>
-        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">1.1.0.9001</span>
+        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">1.1.0.9002</span>
       </span>
     </div>
 
@@ -194,7 +194,7 @@ options, …) to terra.</p>
 <span><span class="co">#&gt; resolution  : 0.000392056, 0.0003669071  (x, y)</span></span>
 <span><span class="co">#&gt; extent      : 5.74414, 6.528252, 49.44781, 50.18162  (xmin, xmax, ymin, ymax)</span></span>
 <span><span class="co">#&gt; coord. ref. : lon/lat WGS 84 (EPSG:4326)</span></span>
-<span><span class="co">#&gt; source      : file21e97e0b61fd.tif</span></span>
+<span><span class="co">#&gt; source      : file22711fc88daa.tif</span></span>
 <span><span class="co">#&gt; name        :  layer</span></span>
 <span><span class="co">#&gt; min value   :   5163</span></span>
 <span><span class="co">#&gt; max value   : 182607</span></span></code></pre></div>
@@ -212,8 +212,8 @@ finds where polygon edges cross the row centre and fills the cells
 between crossings. In our tests it was 2 to 5 times faster than
 <code><a href="https://rspatial.github.io/terra/reference/rasterize.html" class="external-link">terra::rasterize()</a></code>, with the gap growing with grid size;
 see the <a href="https://github.com/hypertidy/fasterize#performance" class="external-link">README</a> for
-a benchmark. For large outputs, write to a file: building an in-memory
-SpatRaster is a large share of the run time for big grids.</p>
+a benchmark. For very large outputs, write to a file so they never have
+to be held in memory.</p>
 </div>
 <div class="section level2">
 <h2 id="which-cells">Which cells?<a class="anchor" aria-label="anchor" href="#which-cells"></a>
