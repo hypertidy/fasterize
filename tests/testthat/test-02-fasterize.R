@@ -77,3 +77,30 @@ test_that("rotated rasters not supported", {
   local_mocked_bindings(is.rotated = function(x) TRUE, .package = "terra")
   expect_snapshot(error = TRUE, fasterize(pols, r1))
 })
+
+test_that("without a template the grid is the extent of x, 256 cells on the long side", {
+  out <- fasterize(pols, field = "value")
+  expect_equal(as.vector(terra::ext(out)), as.vector(terra::ext(-180, 160, -60, 60)))
+  expect_equal(dim(out)[1:2], c(91L, 256L))
+  expect_identical(
+    terra::values(out),
+    terra::values(fasterize(pols, terra::rast(out), field = "value"))
+  )
+  tall <- wk::wkt("POLYGON ((0 0, 1 0, 1 10, 0 10, 0 0))")
+  expect_equal(dim(fasterize(tall))[1:2], c(256L, 26L))
+})
+
+test_that("without a template the crs comes from x", {
+  x <- wk::wkt(as.character(pols$geometry), crs = "EPSG:3857")
+  expect_equal(terra::crs(fasterize(x)), terra::crs("EPSG:3857"))
+  expect_equal(terra::crs(fasterize(pols)), "")
+  v <- terra::vect(as.character(pols$geometry), crs = "EPSG:4326")
+  out <- fasterize(v)
+  expect_equal(terra::crs(out), terra::crs(v))
+  expect_equal(as.vector(terra::ext(out)), as.vector(terra::ext(v)))
+})
+
+test_that("a degenerate extent needs a template", {
+  flat <- wk::wkt("POLYGON ((0 0, 1 0, 2 0, 0 0))")
+  expect_snapshot(error = TRUE, fasterize(flat))
+})

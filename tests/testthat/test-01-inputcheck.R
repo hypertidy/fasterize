@@ -49,7 +49,7 @@ test_that("non-polygons are dropped along with their field and by values", {
 test_that("field and by must be usable", {
   expect_snapshot(error = TRUE, fasterize(pols, r1, field = "hello"))
   expect_snapshot(error = TRUE, fasterize(pols, r1, field = 1:2))
-  expect_snapshot(error = TRUE, fasterize(pols, r1, field = "by_1"))
+  expect_snapshot(error = TRUE, fasterize(pols, r1, field = as.complex(1:3)))
   expect_snapshot(error = TRUE, fasterize(pols, r1, by = "hello"))
 })
 

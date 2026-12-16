@@ -4,6 +4,10 @@
 
 * `fasterize()` gains `filename`, `overwrite` and `wopt` to write output directly to file in any format terra supports. Output is burned in blocks of rows sized by terra's memory settings, so grids much larger than memory can be written; with the default `filename = ""` terra uses a temporary file when the output won't fit in memory.
 
+* `fasterize()` no longer needs a template: if `raster` is missing the grid is the extent of `x` with 256 cells along the longer side, in the crs of `x` (#55).
+
+* A factor or character `field` now gives a categorical SpatRaster with levels (#24, #26). Only `fun = "first"` or `"last"` (or `"min"`/`"max"` for an ordered factor) are allowed, and `"sum"` on a factor is now an error. With `filename`, the levels are on the returned object but are not saved in the file.
+
 * raster package templates (RasterLayer, RasterBrick) still work and return raster objects as before, with a once-per-session deprecation message.
 
 * BREAKING: with the default `field = NULL`, `fasterize()` now burns each polygon's index in `x` (row number) rather than 1, so cell values identify polygons (#51). Use `field = 1` for the previous behaviour; a single `field` value is now recycled.

@@ -24,14 +24,19 @@ or MULTIPOLYGON are dropped with a message.}
 
 \item{raster}{A terra SpatRaster used as a template for the output grid
 (extent, dimension, and crs). Any values or layers in the template are
-ignored. Can be created with \code{\link[terra:rast]{terra::rast()}}.}
+ignored. Can be created with \code{\link[terra:rast]{terra::rast()}}. If missing, the grid is
+the extent of \code{x} with 256 cells along its longer side (and
+proportionally fewer along the shorter), in the crs of \code{x}.}
 
 \item{field}{character (or numeric vector). The name of a column in \code{x},
 providing a value for each of the polygons rasterized, or a numeric
 vector of values, one per geometry or a single value for all (e.g.
 \code{field = 1} for a mask). If NULL (default), each polygon burns its index
 in \code{x} (its row number, counting any dropped non-polygon geometries), so
-cell values identify polygons, e.g. \code{x[value, ]}.}
+cell values identify polygons, e.g. \code{x[value, ]}. A factor or character
+field gives a categorical SpatRaster (see \code{\link[terra:levels]{terra::levels()}}), with
+\code{fun} "first" or "last" ("min" and "max" are also allowed for an ordered
+factor, "count" and "any" give plain numeric output).}
 
 \item{fun}{character. The name of a function by which to combine overlapping
 polygons. Currently takes "sum", "first", "last", "min", "max", "count", or
@@ -103,6 +108,9 @@ ex <- as.numeric(wk::wk_bbox(pols))[c(1, 3, 2, 4)]
 r <- terra::rast(terra::ext(ex), res = 1)
 r <- fasterize(pols, r, field = "value", fun = "sum")
 plot(r)
+
+## without a template the grid is the extent of x, 256 cells on the long side
+fasterize(pols, field = "value")
 
 ## a terra SpatVector works too
 v <- terra::vect(p123)

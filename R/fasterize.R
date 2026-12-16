@@ -23,13 +23,18 @@
 #'   or MULTIPOLYGON are dropped with a message.
 #' @param raster A terra SpatRaster used as a template for the output grid
 #'   (extent, dimension, and crs). Any values or layers in the template are
-#'   ignored. Can be created with [terra::rast()].
+#'   ignored. Can be created with [terra::rast()]. If missing, the grid is
+#'   the extent of `x` with 256 cells along its longer side (and
+#'   proportionally fewer along the shorter), in the crs of `x`.
 #' @param field character (or numeric vector). The name of a column in `x`,
 #'   providing a value for each of the polygons rasterized, or a numeric
 #'   vector of values, one per geometry or a single value for all (e.g.
 #'   `field = 1` for a mask). If NULL (default), each polygon burns its index
 #'   in `x` (its row number, counting any dropped non-polygon geometries), so
-#'   cell values identify polygons, e.g. `x[value, ]`.
+#'   cell values identify polygons, e.g. `x[value, ]`. A factor or character
+#'   field gives a categorical SpatRaster (see [terra::levels()]), with
+#'   `fun` "first" or "last" ("min" and "max" are also allowed for an ordered
+#'   factor, "count" and "any" give plain numeric output).
 #' @param fun character. The name of a function by which to combine overlapping
 #' polygons. Currently takes "sum", "first", "last", "min", "max", "count", or
 #' "any".  Future versions may include more functions or the ability to pass
@@ -76,6 +81,9 @@
 #' r <- fasterize(pols, r, field = "value", fun = "sum")
 #' plot(r)
 #'
+#' ## without a template the grid is the extent of x, 256 cells on the long side
+#' fasterize(pols, field = "value")
+#'
 #' ## a terra SpatVector works too
 #' v <- terra::vect(p123)
 #' v$value <- seq_along(p123)
@@ -85,9 +93,11 @@ fasterize <- function(x, raster, field = NULL, fun = "last", background = NA_rea
                       filename = "", overwrite = FALSE, wopt = list(), sf) {
   ## the first argument used to be called 'sf', keep `sf = ` callers working
   if (missing(x) && !missing(sf)) x <- sf
-  grid <- grid_spec(raster)
   check_fun(fun)
   input <- burn_input(x, field, by)
+  input <- check_categorical(input, fun)
+  if (missing(raster)) raster <- default_grid(x)
+  grid <- grid_spec(raster)
   if (inherits(raster, "SpatRaster")) {
     return(burn_terra(input, raster, grid, fun, background, filename, overwrite, wopt))
   }
@@ -115,6 +125,15 @@ burn_terra <- function(input, raster, grid, fun, background, filename, overwrite
   }
   out <- terra::writeStop(out)
   done <- TRUE
+  if (!is.null(input$levels)) {
+    out <- set_levels(out, input$levels, input$label)
+    if (nzchar(filename)) {
+      message(
+        "category labels are set on the returned SpatRaster but are not saved ",
+        "in 'filename' (terra's block writer does not store them)"
+      )
+    }
+  }
   out
 }
 
@@ -138,7 +157,8 @@ burn_input <- function(x, field = NULL, by = NULL) {
     n <- length(types)
     keep <- which(types %in% c(3, 6))
   }
-  vals <- field_values(data, field, n)
+  fv <- field_values(data, field, n)
+  vals <- fv$values
   by_vals <- by_values(data, by, n)
 
   if (length(keep) == 0L) stop("no polygon geometries to fasterize", call. = FALSE)
@@ -164,7 +184,10 @@ burn_input <- function(x, field = NULL, by = NULL) {
     layer <- match(by_vals, layer_names) - 1L
     layer_names[is.na(layer_names)] <- "NA"
   }
-  c(rings, list(values = vals, layer = layer, layer_names = layer_names))
+  c(rings, list(
+    values = vals, layer = layer, layer_names = layer_names,
+    levels = fv$levels, ordered = fv$ordered, label = fv$label
+  ))
 }
 
 ## vertex table (one row per vertex, in feature order) to offsets: ring r is
@@ -204,25 +227,64 @@ burn_rows <- function(input, grid, fun = "last", background = NA_real_,
   )
 }
 
+## numeric values to burn, and for a factor or character field its levels
+## (values are then the 1-based codes)
 field_values <- function(data, field, n) {
+  out <- list(values = NULL, levels = NULL, ordered = FALSE, label = "category")
   if (is.null(field)) {
-    return(as.numeric(seq_len(n)))
+    out$values <- as.numeric(seq_len(n))
+    return(out)
   }
   if (is.character(field) && length(field) == 1L) {
     if (!field %in% names(data)) {
       stop(sprintf("field '%s' not found in 'x'", field), call. = FALSE)
     }
+    out$label <- field
     field <- data[[field]]
   } else if (length(field) == 1L) {
     field <- rep(field, n)
   } else if (length(field) != n) {
     stop("'field' must be a column name, a single value, or a vector with one value per geometry", call. = FALSE)
   }
-  if (is.factor(field)) field <- as.integer(field)
-  if (!is.numeric(field) && !is.logical(field)) {
-    stop("'field' values must be numeric", call. = FALSE)
+  if (is.character(field)) field <- factor(field)
+  if (is.factor(field)) {
+    out$levels <- levels(field)
+    out$ordered <- is.ordered(field)
+    field <- as.integer(field)
   }
-  as.numeric(field)
+  if (!is.numeric(field) && !is.logical(field)) {
+    stop("'field' values must be numeric, factor, or character", call. = FALSE)
+  }
+  out$values <- as.numeric(field)
+  out
+}
+
+## categorical fields only make sense with some funs; count and any ignore
+## the values so give plain numeric output
+check_categorical <- function(input, fun) {
+  if (is.null(input$levels)) {
+    return(input)
+  }
+  if (fun %in% c("count", "any")) {
+    input$levels <- NULL
+    return(input)
+  }
+  if (fun == "sum" || (fun %in% c("min", "max") && !input$ordered)) {
+    stop(sprintf(
+      "fun = '%s' is not meaningful for a factor or character field, use 'first' or 'last'%s",
+      fun, if (fun == "sum") "" else " (or an ordered factor)"
+    ), call. = FALSE)
+  }
+  input
+}
+
+set_levels <- function(x, levels, label) {
+  lv <- data.frame(value = seq_along(levels), label = levels)
+  names(lv)[2L] <- label
+  nms <- names(x)
+  levels(x) <- rep(list(lv), terra::nlyr(x))
+  names(x) <- nms
+  x
 }
 
 by_values <- function(data, by, n) {
@@ -233,6 +295,25 @@ by_values <- function(data, by, n) {
     stop("'by' must be the name of a column in 'x'", call. = FALSE)
   }
   as.character(data[[by]])
+}
+
+## template from the extent and crs of x, 'size' cells on the longer side
+default_grid <- function(x, size = 256L) {
+  if (inherits(x, "SpatVector")) {
+    e <- as.vector(terra::ext(x))
+    crs <- terra::crs(x)
+  } else {
+    e <- as.numeric(wk::wk_bbox(x))[c(1L, 3L, 2L, 4L)]
+    crs <- wk::wk_crs(x)
+    crs <- if (is.null(crs)) NA_character_ else wk::wk_crs_proj_definition(crs)
+    if (is.na(crs)) crs <- ""
+  }
+  wh <- c(e[2L] - e[1L], e[4L] - e[3L])
+  if (!all(is.finite(e)) || any(wh <= 0)) {
+    stop("can't derive a grid from the extent of 'x', please provide 'raster'", call. = FALSE)
+  }
+  dm <- as.integer(ceiling(size * wh / max(wh)))
+  terra::rast(terra::ext(e), ncols = dm[1L], nrows = dm[2L], crs = crs)
 }
 
 ## extent (xmin, xmax, ymin, ymax) and dimension (nrow, ncol) of a template

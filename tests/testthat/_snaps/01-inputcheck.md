@@ -40,10 +40,10 @@
 ---
 
     Code
-      fasterize(pols, r1, field = "by_1")
+      fasterize(pols, r1, field = as.complex(1:3))
     Condition
       Error:
-      ! 'field' values must be numeric
+      ! 'field' values must be numeric, factor, or character
 
 ---
 
