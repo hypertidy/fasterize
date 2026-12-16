@@ -12,24 +12,31 @@ Rcpp::Rostream<false>& Rcpp::Rcerr = Rcpp::Rcpp_cerr_get();
 #endif
 
 // fasterize_cpp
-Rcpp::S4 fasterize_cpp(Rcpp::DataFrame& sf, Rcpp::S4& raster, Rcpp::Nullable<std::string> field, std::string fun, double background, Rcpp::Nullable<std::string> by);
-RcppExport SEXP _fasterize_fasterize_cpp(SEXP sfSEXP, SEXP rasterSEXP, SEXP fieldSEXP, SEXP funSEXP, SEXP backgroundSEXP, SEXP bySEXP) {
+Rcpp::NumericMatrix fasterize_cpp(Rcpp::NumericVector& x, Rcpp::NumericVector& y, Rcpp::IntegerVector& ring_start, Rcpp::IntegerVector& poly_ring_start, Rcpp::NumericVector& field_vals, Rcpp::IntegerVector& layer, int n_layers, Rcpp::NumericVector& grid, Rcpp::IntegerVector& dimension, std::string fun, double background, int row0, int nrows);
+RcppExport SEXP _fasterize_fasterize_cpp(SEXP xSEXP, SEXP ySEXP, SEXP ring_startSEXP, SEXP poly_ring_startSEXP, SEXP field_valsSEXP, SEXP layerSEXP, SEXP n_layersSEXP, SEXP gridSEXP, SEXP dimensionSEXP, SEXP funSEXP, SEXP backgroundSEXP, SEXP row0SEXP, SEXP nrowsSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
     Rcpp::RNGScope rcpp_rngScope_gen;
-    Rcpp::traits::input_parameter< Rcpp::DataFrame& >::type sf(sfSEXP);
-    Rcpp::traits::input_parameter< Rcpp::S4& >::type raster(rasterSEXP);
-    Rcpp::traits::input_parameter< Rcpp::Nullable<std::string> >::type field(fieldSEXP);
+    Rcpp::traits::input_parameter< Rcpp::NumericVector& >::type x(xSEXP);
+    Rcpp::traits::input_parameter< Rcpp::NumericVector& >::type y(ySEXP);
+    Rcpp::traits::input_parameter< Rcpp::IntegerVector& >::type ring_start(ring_startSEXP);
+    Rcpp::traits::input_parameter< Rcpp::IntegerVector& >::type poly_ring_start(poly_ring_startSEXP);
+    Rcpp::traits::input_parameter< Rcpp::NumericVector& >::type field_vals(field_valsSEXP);
+    Rcpp::traits::input_parameter< Rcpp::IntegerVector& >::type layer(layerSEXP);
+    Rcpp::traits::input_parameter< int >::type n_layers(n_layersSEXP);
+    Rcpp::traits::input_parameter< Rcpp::NumericVector& >::type grid(gridSEXP);
+    Rcpp::traits::input_parameter< Rcpp::IntegerVector& >::type dimension(dimensionSEXP);
     Rcpp::traits::input_parameter< std::string >::type fun(funSEXP);
     Rcpp::traits::input_parameter< double >::type background(backgroundSEXP);
-    Rcpp::traits::input_parameter< Rcpp::Nullable<std::string> >::type by(bySEXP);
-    rcpp_result_gen = Rcpp::wrap(fasterize_cpp(sf, raster, field, fun, background, by));
+    Rcpp::traits::input_parameter< int >::type row0(row0SEXP);
+    Rcpp::traits::input_parameter< int >::type nrows(nrowsSEXP);
+    rcpp_result_gen = Rcpp::wrap(fasterize_cpp(x, y, ring_start, poly_ring_start, field_vals, layer, n_layers, grid, dimension, fun, background, row0, nrows));
     return rcpp_result_gen;
 END_RCPP
 }
 
 static const R_CallMethodDef CallEntries[] = {
-    {"_fasterize_fasterize_cpp", (DL_FUNC) &_fasterize_fasterize_cpp, 6},
+    {"_fasterize_fasterize_cpp", (DL_FUNC) &_fasterize_fasterize_cpp, 13},
     {NULL, NULL, 0}
 };
 

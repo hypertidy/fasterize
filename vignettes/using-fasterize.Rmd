@@ -1,163 +1,158 @@
 ---
-title: "Using Fasterize"
+title: "Using fasterize"
 author: "Noam Ross, Michael Sumner"
 date: "`r Sys.Date()`"
 output: rmarkdown::html_vignette
 vignette: >
-  %\VignetteIndexEntry{Using Fasterize}
+  %\VignetteIndexEntry{Using fasterize}
   %\VignetteEngine{knitr::rmarkdown}
   %\VignetteEncoding{UTF-8}
 ---
 
-<!-- As fasterize is a small package, this vignette just copies over the major contents of the README, without badges so as to avoid CRAN errors. -->
+<!-- This vignette follows the README, using data shipped with terra and without benchmarks. -->
 
-**fasterize** is a high-performance replacement for the `rasterize()`
-function in the [**raster**](https://cran.r-project.org/package=raster)
-package.
-
-Functionality is currently limited to rasterizing polygons in
-[**sf**](https://cran.r-project.org/package=sf)-type data frames.
-
-## Installation
-
-Install the current version of **fasterize** from CRAN:
-
-``` r
-install.packages('fasterize')
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(comment = "#>", collapse = TRUE, fig.width = 7, fig.height = 4)
 ```
 
-Install the development version of **fasterize** with
-[**devtools**](https://cran.r-project.org/package=devtools):
+fasterize burns polygons, or values attached to them, into the cells of a
+grid.
 
-``` r
-devtools::install_github("hypertidy/fasterize")
-```
-
-**fasterize** uses [**Rcpp**](https://cran.r-project.org/package=Rcpp)
-and thus requires a compile toolchain to install from source. Testing
-(and most use) requires [**sf**](https://cran.r-project.org/package=sf),
-which requires GDAL, GEOS, and PROJ to be installed on your system.
+It started life as a much faster `raster::rasterize()` for polygons.
+raster has since been succeeded by
+[terra](https://CRAN.R-project.org/package=terra), and fasterize has moved
+with it: it takes a terra SpatRaster as the grid and returns a SpatRaster,
+and it can write the result straight to a file of any format terra
+supports, so the output doesn't have to fit in memory. Polygons can be
+anything the [wk](https://CRAN.R-project.org/package=wk) package handles
+(wkt, wkb, geos, sf, ...) or a terra SpatVector.
 
 ## Usage
 
-The main function, `fasterize()`, takes the same inputs as
-`raster::rasterize()` but currently has fewer options and is is limited
-to rasterizing polygons.
+`fasterize(x, raster, field, fun)` burns the polygons in `x` into the grid
+of `raster`.
 
-The raster `raster()` and `plot()` methods are re-exported.
-
-``` r
-library(raster)
+```{r example}
 library(fasterize)
-library(sf)
-p1 <- rbind(c(-180,-20), c(-140,55), c(10, 0), c(-140,-60), c(-180,-20))
-hole <- rbind(c(-150,-20), c(-100,-10), c(-110,20), c(-150,-20))
-p1 <- list(p1, hole)
-p2 <- list(rbind(c(-10,0), c(140,60), c(160,0), c(140,-55), c(-10,0)))
-p3 <- list(rbind(c(-125,0), c(0,60), c(40,5), c(15,-45), c(-125,0)))
-pols <- st_sf(value = c(1,2,3),
-             geometry = st_sfc(lapply(list(p1, p2, p3), st_polygon)))
-r <- raster(pols, res = 1)
-r <- fasterize(pols, r, field = "value", fun="sum")
-plot(r)
+p123 <- c(
+  paste0("POLYGON ((-180 -20, -140 55, 10 0, -140 -60, -180 -20),",
+         "(-150 -20, -100 -10, -110 20, -150 -20))"),
+  "POLYGON ((-10 0, 140 60, 160 0, 140 -55, -10 0))",
+  "POLYGON ((-125 0, 0 60, 40 5, 15 -45, -125 0))"
+)
+pols <- data.frame(value = 1:3, geometry = wk::wkt(p123))
+r <- terra::rast(terra::ext(-180, 160, -60, 60), res = 1)
+fasterize(pols, r, field = "value", fun = "sum") |> plot()
 ```
 
-![](readme-example-1-1.png)<!-- -->
+`fun` combines overlapping polygons: one of "sum", "mean", "first",
+"last", "min", "max", "count" or "any".
+
+Without `field`, each cell gets the index of the polygon that covers it, so
+cell values identify features. Without a template, the grid is the extent
+of the polygons with 256 cells along the longer side, in their crs. Here
+with the cantons of Luxembourg, a SpatVector shipped with terra:
+
+```{r polygon-index}
+lux <- terra::vect(system.file("ex/lux.shp", package = "terra"))
+idx <- fasterize(lux)
+idx
+## which canton is at this point?
+i <- terra::extract(idx, cbind(6.1, 49.6))$layer
+lux$NAME_2[i]
+```
+
+`by` splits the output into one layer per value of a column, and a factor
+or character `field` gives a categorical raster.
+
+```{r by-and-categories}
+fasterize(lux, field = "POP", by = "NAME_1")
+districts <- fasterize(lux, field = "NAME_1")
+districts
+plot(districts)
+```
+
+## Writing to file
+
+With `filename`, the output is burned and written in blocks of rows, so
+only one block is in memory at a time. `wopt` passes write options (data
+type, GDAL creation options, ...) to terra.
+
+```{r write}
+grid <- terra::rast(terra::ext(lux), nrows = 2000, ncols = 2000, crs = terra::crs(lux))
+tif <- tempfile(fileext = ".tif")
+fasterize(lux, grid, field = "POP", filename = tif,
+          wopt = list(datatype = "INT4U", gdal = "COMPRESS=DEFLATE"))
+```
+
+```{r cleanup, include = FALSE}
+unlink(tif)
+```
+
+Block size follows terra's memory settings: on a machine with plenty of
+memory terra uses few, large blocks, and `terra::terraOptions(memmax = )`
+caps it. With the default `filename = ""`, terra goes to a temporary file
+by itself when the output won't fit in memory.
 
 ## Performance
 
-Let’s compare `fasterize()` to `raster::rasterize()`:
+fasterize is a scanline fill (Wylie et al. 1967): for each row it finds
+where polygon edges cross the row centre and fills the cells between
+crossings. In our tests it was 2 to 5 times faster than
+`terra::rasterize()`, with the gap growing with grid size; see the
+[README](https://github.com/hypertidy/fasterize#performance) for a
+benchmark. For large outputs, write to a file: building an in-memory
+SpatRaster is a large share of the run time for big grids.
 
-``` r
-pols_r <- as(pols, "Spatial")
-bench <- microbenchmark::microbenchmark(
-  rasterize = r <- raster::rasterize(pols_r, r, field = "value", fun="sum"),
-  fasterize = f <- fasterize(pols, r, field = "value", fun="sum"),
-  unit = "ms"
-)
-print(bench, digits = 3)
-```
+## Which cells?
 
-    #> Unit: milliseconds
-    #>       expr     min     lq    mean  median     uq    max neval cld
-    #>  rasterize 340.376 359.69 379.197 369.552 386.65 497.83   100   b
-    #>  fasterize   0.337   0.37   0.545   0.414   0.64   2.51   100  a
+A cell is burned when its centre is inside a polygon. That's the same rule
+as `terra::rasterize()` and GDAL's rasterizer (without "touches" /
+"ALL_TOUCHED"), and results agree cell for cell, except where a cell
+centre falls exactly on a polygon edge, where tie-breaking differs. That
+only happens when vertices line up exactly with cell centres.
 
+There's no partial coverage: a cell is in or out. For the fraction of each
+cell covered by a polygon, see the packages below.
 
-Note that even with terra, it's still faster. 
+## Where fasterize fits
 
-``` r
-pols_v <- terra::vect(pols_r)
-rt <- terra::rast(r)
-bench <- microbenchmark::microbenchmark(
-  terra_rasterize = r0 <- terra::rasterize(pols_v, rt, field = "value", fun="sum"),
-  fasterize = f <- fasterize(pols, r, field = "value", fun="sum"),
-  unit = "ms"
-)
-print(bench, digits = 3)
-```
+- **[wk](https://CRAN.R-project.org/package=wk)** is how fasterize reads
+  geometry: anything wk can handle works as input, and sf works because wk
+  handles it.
+- **[terra](https://CRAN.R-project.org/package=terra)**: `terra::rasterize()`
+  does polygons, lines and points, with options like `touches`, `cover`
+  and `update`. fasterize does polygons only, with the cell-centre rule,
+  faster.
+- **[GDAL](https://gdal.org/programs/gdal_rasterize.html)** rasterize
+  (`gdal_rasterize`, or `gdalraster` and `vapour` in R) burns into existing
+  datasets of any size, with "all touched" and add modes.
+- **[exactextract](https://github.com/isciences/exactextract)** by Daniel
+  Baston (in R, [exactextractr](https://CRAN.R-project.org/package=exactextractr))
+  computes the exact fraction of each cell covered by a polygon, and
+  summarizes raster values over polygons (zonal statistics).
+- **[controlledburn](https://github.com/hypertidy/controlledburn)**, and its
+  Rust core [controlledburn-rs](https://github.com/hypertidy/controlledburn-rs),
+  burn without allocating any pixels: sparse tables of runs and boundary
+  cells, with exact coverage fractions (from exactextract's algorithm) or
+  fasterize's cell-centre rule.
+- **[rusterize](https://github.com/ttrotto/rusterize)** is a Rust port of
+  fasterize for Python, from geopandas to xarray.
 
+Exact coverage is now in GEOS itself: Daniel Baston added
+`GEOSGridIntersectionFractions` in GEOS 3.14
+([libgeos/geos#1295](https://github.com/libgeos/geos/pull/1295)). The
+longer-term aim is to combine the approximate (cell-centre) and exact
+methods in one engine, as controlledburn does, and to fold both into GDAL.
 
-    #> Unit: milliseconds
-    #>      expr   min    lq mean median   uq  max neval cld
-    #> rasterize 6.148 6.939 7.66   7.22 7.45 50.5   100   b
-    #> fasterize 0.875 0.931 1.19   0.97 1.00 21.4   100  a 
- 
- 
-We can do even better if we don't *materialize* the pixel values and simply use the created index in efficient ways - but currently, we have to actually allocate the entire raster so there's a simple memory limit there (and we're always using double floating point type). Please see the Issues on the project respository and the CONTRIBUTING.md if you are interested. 
+## History
 
-
-How does `fasterize()` do on a large set of polygons? Here download
-the IUCN shapefile for the ranges of all terrestrial mammals and
-generate a 1/6 degree world map of mammalian biodiversity by rasterizing
-all the layers.
-
-``` r
-if(!dir.exists("Mammals_Terrestrial")) {
-  download.file(
-    "https://s3.amazonaws.com/hp3-shapefiles/Mammals_Terrestrial.zip",
-    destfile = "Mammals_Terrestrial.zip") # <-- 383 MB
-  unzip("Mammals_Terrestrial.zip", exdir = ".")
-  unlink("Mammals_Terrestrial.zip")
-}
-```
-
-``` r
-mammal_shapes <- st_read("Mammals_Terrestrial")
-```
-
-    #> Reading layer `Mammals_Terrestrial' from data source `/Users/noamross/dropbox-eha/projects-eha/fasterize/Mammals_Terrestrial' using driver `ESRI Shapefile'
-    #> Simple feature collection with 42714 features and 27 fields
-    #> geometry type:  MULTIPOLYGON
-    #> dimension:      XY
-    #> bbox:           xmin: -180 ymin: -85.58276 xmax: 180 ymax: 89.99999
-    #> epsg (SRID):    4326
-    #> proj4string:    +proj=longlat +datum=WGS84 +no_defs
-
-``` r
-mammal_raster <- raster(mammal_shapes, res = 1/6)
-bench2 <- microbenchmark::microbenchmark(
-  mammals = mammal_raster <- fasterize(mammal_shapes, mammal_raster, fun="sum"),
-  times=20, unit = "s")
-print(bench2, digits=3)
-```
-
-    #> Unit: seconds
-    #>     expr   min    lq  mean median    uq   max neval
-    #>  mammals 0.856 0.869 0.887   0.88 0.902 0.955    20
-
-``` r
-par(mar=c(0,0.5,0,0.5))
-plot(mammal_raster, axes=FALSE, box=FALSE)
-```
-
-![](readme-so-damn-fast-1.png)<!-- -->
-
-
-About
------
-
-**fasterize** was developed openly at [EcoHealth Alliance](https://www.ecohealthalliance.org/) under the USAID PREDICT project by Noam Ross.   The repository for hosting fasterize was taken over by  Michael Sumner in December 2022, and was later migrated from Github 'ecohealthalliance/fasterize' to https://github.com/hypertidy/fasterize in March 2025. 
+fasterize was written by Noam Ross at
+[EcoHealth Alliance](https://www.ecohealthalliance.org/) under the USAID
+PREDICT project, as a drop-in replacement for `raster::rasterize()` with
+polygons. Michael Sumner took over maintenance in December 2022, and the
+repository moved from 'ecohealthalliance/fasterize' to
+https://github.com/hypertidy/fasterize in March 2025.
 
 [![https://www.ecohealthalliance.org/](eha-footer.png){ width=100% }](https://www.ecohealthalliance.org/)
 [![https://ohi.vetmed.ucdavis.edu/programs-projects/predict-project](predictfooter.png){ width=100% }](https://ohi.vetmed.ucdavis.edu/programs-projects/predict-project)

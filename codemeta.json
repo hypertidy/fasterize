@@ -2,25 +2,29 @@
   "@context": "https://doi.org/10.5063/schema/codemeta-2.0",
   "@type": "SoftwareSourceCode",
   "identifier": "fasterize",
-  "description": "Provides a drop-in replacement for rasterize() from the 'raster' package that takes 'sf'-type objects, and is much faster. There is support for the main options provided by the rasterize() function, including setting the field used and background value, and options for aggregating multi-layer rasters. Uses the scan line algorithm attributed to Wylie et al. (1967) <doi:10.1145/1465611.1465619>.",
+  "description": "Fast rasterization of polygons to a 'terra' raster grid, in memory or written to file in blocks. Takes any polygon geometry handled by 'wk' (or a data frame with such a column) or a 'terra' vector. There is support for setting the burned value, combining overlapping polygons, splitting output into layers, and categorical output. Uses the scan line algorithm attributed to Wylie et al. (1967) <doi:10.1145/1465611.1465619>. The repository was originally hosted at 'GitHub' 'ecohealthalliance/fasterize' and was migrated to 'hypertidy/fasterize' in March 2025; development versions are on 'R-universe' <https://hypertidy.r-universe.dev/fasterize>.",
   "name": "fasterize: Fast Polygon to Raster Conversion ",
+  "relatedLink": [
+    "https://hypertidy.r-universe.dev/fasterize",
+    "https://CRAN.R-project.org/package=fasterize"
+  ],
   "codeRepository": "https://github.com/hypertidy/fasterize",
   "issueTracker": "https://github.com/hypertidy/fasterize/issues",
   "license": "https://spdx.org/licenses/MIT",
-  "version": "1.0.4",
+  "version": "1.1.0.9001",
   "programmingLanguage": {
     "@type": "ComputerLanguage",
     "name": "R",
     "url": "https://r-project.org"
   },
-  "runtimePlatform": "R version 4.2.1 (2022-06-23)",
+  "runtimePlatform": "R version 4.6.2 (2026-10-29)",
   "provider": {
     "@id": "https://cran.r-project.org",
     "@type": "Organization",
     "name": "Comprehensive R Archive Network (CRAN)",
     "url": "https://cran.r-project.org"
   },
-  "contributor": [
+  "author": [
     {
       "@type": "Person",
       "givenName": "Noam",
@@ -29,7 +33,16 @@
       "@id": "https://orcid.org/0000-0002-2136-0000"
     }
   ],
-  "author": [
+  "creator": [
+    {
+      "@type": "Person",
+      "givenName": "Noam",
+      "familyName": "Ross",
+      "email": "ross@ecohealthalliance.org",
+      "@id": "https://orcid.org/0000-0002-2136-0000"
+    }
+  ],
+  "contributor": [
     {
       "@type": "Person",
       "givenName": "Michael",
@@ -72,6 +85,31 @@
   "softwareSuggestions": [
     {
       "@type": "SoftwareApplication",
+      "identifier": "raster",
+      "name": "raster",
+      "version": ">= 2.8-3",
+      "provider": {
+        "@id": "https://cran.r-project.org",
+        "@type": "Organization",
+        "name": "Comprehensive R Archive Network (CRAN)",
+        "url": "https://cran.r-project.org"
+      },
+      "sameAs": "https://CRAN.R-project.org/package=raster"
+    },
+    {
+      "@type": "SoftwareApplication",
+      "identifier": "sf",
+      "name": "sf",
+      "provider": {
+        "@id": "https://cran.r-project.org",
+        "@type": "Organization",
+        "name": "Comprehensive R Archive Network (CRAN)",
+        "url": "https://cran.r-project.org"
+      },
+      "sameAs": "https://CRAN.R-project.org/package=sf"
+    },
+    {
+      "@type": "SoftwareApplication",
       "identifier": "testthat",
       "name": "testthat",
       "provider": {
@@ -81,6 +119,18 @@
         "url": "https://cran.r-project.org"
       },
       "sameAs": "https://CRAN.R-project.org/package=testthat"
+    },
+    {
+      "@type": "SoftwareApplication",
+      "identifier": "withr",
+      "name": "withr",
+      "provider": {
+        "@id": "https://cran.r-project.org",
+        "@type": "Organization",
+        "name": "Comprehensive R Archive Network (CRAN)",
+        "url": "https://cran.r-project.org"
+      },
+      "sameAs": "https://CRAN.R-project.org/package=withr"
     },
     {
       "@type": "SoftwareApplication",
@@ -120,18 +170,6 @@
     },
     {
       "@type": "SoftwareApplication",
-      "identifier": "sf",
-      "name": "sf",
-      "provider": {
-        "@id": "https://cran.r-project.org",
-        "@type": "Organization",
-        "name": "Comprehensive R Archive Network (CRAN)",
-        "url": "https://cran.r-project.org"
-      },
-      "sameAs": "https://CRAN.R-project.org/package=sf"
-    },
-    {
-      "@type": "SoftwareApplication",
       "identifier": "spelling",
       "name": "spelling",
       "provider": {
@@ -141,6 +179,18 @@
         "url": "https://cran.r-project.org"
       },
       "sameAs": "https://CRAN.R-project.org/package=spelling"
+    },
+    {
+      "@type": "SoftwareApplication",
+      "identifier": "geos",
+      "name": "geos",
+      "provider": {
+        "@id": "https://cran.r-project.org",
+        "@type": "Organization",
+        "name": "Comprehensive R Archive Network (CRAN)",
+        "url": "https://cran.r-project.org"
+      },
+      "sameAs": "https://CRAN.R-project.org/package=geos"
     }
   ],
   "softwareRequirements": {
@@ -152,11 +202,6 @@
     },
     "2": {
       "@type": "SoftwareApplication",
-      "identifier": "methods",
-      "name": "methods"
-    },
-    "3": {
-      "@type": "SoftwareApplication",
       "identifier": "Rcpp",
       "name": "Rcpp",
       "provider": {
@@ -167,31 +212,47 @@
       },
       "sameAs": "https://CRAN.R-project.org/package=Rcpp"
     },
+    "3": {
+      "@type": "SoftwareApplication",
+      "identifier": "terra",
+      "name": "terra",
+      "version": ">= 1.7-46",
+      "provider": {
+        "@id": "https://cran.r-project.org",
+        "@type": "Organization",
+        "name": "Comprehensive R Archive Network (CRAN)",
+        "url": "https://cran.r-project.org"
+      },
+      "sameAs": "https://CRAN.R-project.org/package=terra"
+    },
     "4": {
       "@type": "SoftwareApplication",
-      "identifier": "raster",
-      "name": "raster",
+      "identifier": "wk",
+      "name": "wk",
       "provider": {
         "@id": "https://cran.r-project.org",
         "@type": "Organization",
         "name": "Comprehensive R Archive Network (CRAN)",
         "url": "https://cran.r-project.org"
       },
-      "sameAs": "https://CRAN.R-project.org/package=raster"
+      "sameAs": "https://CRAN.R-project.org/package=wk"
     },
-    "5": {
-      "@type": "SoftwareApplication",
-      "identifier": "sp",
-      "name": "sp",
-      "provider": {
-        "@id": "https://cran.r-project.org",
-        "@type": "Organization",
-        "name": "Comprehensive R Archive Network (CRAN)",
-        "url": "https://cran.r-project.org"
-      },
-      "sameAs": "https://CRAN.R-project.org/package=sp"
-    },
-    "SystemRequirements": "C++11"
+    "SystemRequirements": null
   },
-  "fileSize": "19162.002KB"
+  "fileSize": "9849.711KB",
+  "releaseNotes": "https://github.com/hypertidy/fasterize/blob/main/NEWS.md",
+  "readme": "https://github.com/hypertidy/fasterize/blob/main/README.md",
+  "contIntegration": [
+    "https://github.com/hypertidy/fasterize/actions/workflows/R-CMD-check.yaml",
+    "https://app.codecov.io/gh/hypertidy/fasterize"
+  ],
+  "keywords": [
+    "raster",
+    "sf",
+    "rstats",
+    "spatial",
+    "rcpp",
+    "rcpparmadillo",
+    "r"
+  ]
 }

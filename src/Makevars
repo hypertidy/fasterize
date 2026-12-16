@@ -1,7 +1,1 @@
 PKG_CPPFLAGS = -DARMA_64BIT_WORD
-CXXSTD = CXX11
-
-all: clean
-
-clean:
-	rm -f $(SHLIB) $(OBJECTS)

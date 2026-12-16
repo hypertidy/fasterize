@@ -8,8 +8,10 @@
 // [[Rcpp::depends(RcppArmadillo)]]
 
 extern void rasterize_polygon(arma::mat &raster,
-                       Rcpp::RObject polygon,
+                       std::list<Edge> &edges,
                        double &value,
                        RasterInfo &ras,
-                       PixelFn &pixel_function);
+                       PixelFn &pixel_function,
+                       arma::uword y0,
+                       arma::uword y1);
 #endif

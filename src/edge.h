@@ -10,26 +10,13 @@ struct RasterInfo {
   double xmin, xmax, ymin, ymax, xres, yres, ncold;
   arma::uword nrow, ncol;
 
-  RasterInfo(Rcpp::S4 raster) {
-    Rcpp::S4 extent = raster.slot("extent");
-    xmin = extent.slot("xmin");
-    xmax = extent.slot("xmax");
-    ymin = extent.slot("ymin");
-    ymax = extent.slot("ymax");
-    nrow = raster.slot("nrows");
-    ncol = raster.slot("ncols");
+  RasterInfo(double xmin_, double xmax_, double ymin_, double ymax_,
+             arma::uword nrow_, arma::uword ncol_) :
+    xmin(xmin_), xmax(xmax_), ymin(ymin_), ymax(ymax_),
+    nrow(nrow_), ncol(ncol_) {
     ncold = static_cast<double>(ncol);
-
-    if(raster.slot("rotated")) {
-      Rcpp::stop("No current support for rotated rasters.");
-      // Rcpp::S4 rotation = raster.slot("rotation");
-      // Rcpp::NumericVector geotrans = rotation.slot("geotrans");
-      // xres = geotrans[2];
-      // yres = geotrans[4];
-    } else {
     xres = (xmax - xmin)/ncold;
     yres = (ymax - ymin)/static_cast<double>(nrow);
-    }
   }
 };
 

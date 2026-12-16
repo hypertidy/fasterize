@@ -2,76 +2,130 @@
 % Please edit documentation in R/fasterize.R
 \name{fasterize}
 \alias{fasterize}
-\title{Rasterize a vector or dataframe object of polygons}
+\title{Rasterize polygons}
 \usage{
 fasterize(
-  sf,
+  x,
   raster,
   field = NULL,
   fun = "last",
   background = NA_real_,
-  by = NULL
+  by = NULL,
+  filename = "",
+  overwrite = FALSE,
+  wopt = list(),
+  sf
 )
 }
 \arguments{
-\item{sf}{a polygon vector or data frame object with a geometry column of POLYGON and/or
-MULTIPOLYGON (equivalent) objects.}
+\item{x}{polygons: a wk-handleable geometry vector, a data frame with a
+geometry column, or a terra SpatVector. Geometries that are not POLYGON
+or MULTIPOLYGON are dropped with a message.}
 
-\item{raster}{A raster  object. Used as a template for the raster output.
-Can be created with \code{\link[raster:raster]{raster::raster()}}.
-The fasterize package provides a method to create a raster object from
-an polygon dataset.}
+\item{raster}{A terra SpatRaster used as a template for the output grid
+(extent, dimension, and crs). Any values or layers in the template are
+ignored. Can be created with \code{\link[terra:rast]{terra::rast()}}. If missing, the grid is
+the extent of \code{x} with 256 cells along its longer side (and
+proportionally fewer along the shorter), in the crs of \code{x}.}
 
-\item{field}{character (or numeric vector). The name of a column in \code{sf},
-providing a value for each of the polygons rasterized. If NULL (default),
-all polygons will be given a value of 1.  If a numeric vector this value
-will be used as the value given to the pixel.   (No recycling is done).}
+\item{field}{character (or numeric vector). The name of a column in \code{x},
+providing a value for each of the polygons rasterized, or a numeric
+vector of values, one per geometry or a single value for all (e.g.
+\code{field = 1} for a mask). If NULL (default), each polygon burns its index
+in \code{x} (its row number, counting any dropped non-polygon geometries), so
+cell values identify polygons, e.g. \code{x[value, ]}. A factor or character
+field gives a categorical SpatRaster (see \code{\link[terra:levels]{terra::levels()}}), with
+\code{fun} "first" or "last" ("min" and "max" are also allowed for an ordered
+factor, "count" and "any" give plain numeric output).}
 
 \item{fun}{character. The name of a function by which to combine overlapping
-polygons. Currently takes "sum", "first", "last", "min", "max", "count", or
-"any".  Future versions may include more functions or the ability to pass
-custom R/C++ functions. If you need to summarize by a different function,
-use \verb{by=} to get a RasterBrick and then \code{\link[raster:stackApply]{raster::stackApply()}} or
-\code{\link[raster:calc]{raster::calc()}} to summarize.}
+polygons. One of "sum", "mean", "first", "last", "min", "max", "count",
+or "any". "mean" is the mean of the non-NA \code{field} values of the polygons
+covering a cell. If you need to summarize by a different function, use
+\verb{by=} to get a multi-layer output and then \code{\link[terra:app]{terra::app()}} to summarize.}
 
 \item{background}{numeric. Value to put in the cells that are not covered by
 any of the features of x. Default is NA.}
 
-\item{by}{character.  The name of a column in \code{sf} by which to aggregate
-layers.  If set, fasterize will return a RasterBrick with as many layers
-as unique values of the \code{by} column.}
+\item{by}{character.  The name of a column in \code{x} by which to aggregate
+layers.  If set, fasterize will return a multi-layer SpatRaster with as
+many layers as unique values of the \code{by} column, named by those values in
+order of first appearance.}
+
+\item{filename}{character. Output file name, in any format terra can
+write (chosen from the file extension or \code{wopt$filetype}). With the
+default \code{""} the output is in memory, unless terra decides it is too
+large, in which case it goes to a temporary file. Requires a SpatRaster
+template.
+
+Output is burned and written in blocks of rows, sized by terra's memory
+settings, so only one block of values is held in memory at a time. On a
+machine with plenty of memory terra will use few, large blocks; use
+\code{terra::terraOptions(memmax = )} to cap memory use (see
+\code{\link[terra:terraOptions]{terra::terraOptions()}}).}
+
+\item{overwrite}{logical. Overwrite \code{filename} if it exists?}
+
+\item{wopt}{list. Write options passed to \code{\link[terra:writeStart]{terra::writeStart()}}, such as
+\code{datatype}, \code{gdal} (creation options), \code{NAflag}, or \code{filetype}. See
+\code{\link[terra:writeRaster]{terra::writeRaster()}}.}
+
+\item{sf}{old name for \code{x}, still accepted.}
 }
 \value{
-A raster of the same size, extent, resolution and projection as the
-provided raster template.
+A SpatRaster of the same size, extent, resolution and crs as the
+provided template. With \code{filename} the SpatRaster points to that file.
 }
 \description{
-Rasterize set of polygons
+Burn polygons, or values associated with them, into the cells of a grid.
 }
 \details{
-This is a high-performance replacement for \code{\link[raster:rasterize]{raster::rasterize()}}.
+This is a high-performance alternative to \code{\link[terra:rasterize]{terra::rasterize()}} for polygons.
 
 The algorithm is based on the method described in course materials provided
 by \href{https://labs.wsu.edu/wayne-cochran/}{Wayne O. Cochran}. The algorithm
 is originally attributed to
 Wylie et al. (1967) \doi{10.1145/1465611.1465619}.
 
-Note that original implementation worked only for sf dataframes of class "sf", but this
-now works for any polygon vector (sfc, wkt, wkb, geos) or dataframe with a polygon vector
-supported by the wk package handlers.
+Polygons may be any geometry vector handled by the wk package (e.g.
+\code{\link[wk:wkt]{wk::wkt()}}, \code{\link[wk:wkb]{wk::wkb()}}, geos geometry), a data frame with such a geometry
+column, or a terra SpatVector.
+
+A cell is burned when its centre is inside a polygon, as in
+\code{\link[terra:rasterize]{terra::rasterize()}} and GDAL rasterize (without "touches"/"ALL_TOUCHED").
+Results agree with those cell for cell, except for cells whose centre
+falls exactly on a polygon edge, where tie-breaking differs. That only
+happens when vertices align exactly with cell centres (e.g. integer
+coordinates on a grid of whole-unit cells, offset by half a cell). For
+partial coverage of boundary cells see the exactextractr or controlledburn
+packages.
+
+Polygons are not transformed: \code{x} should be in the crs of \code{raster}, and a
+warning is given if both have a crs and they differ.
+
+Objects from the raster package (RasterLayer, RasterBrick) are still
+accepted as the template, in which case a raster package object is
+returned. This is deprecated: please use a terra SpatRaster.
 }
 \examples{
-library(wk)
 library(fasterize)
 p123 <- c(paste0("POLYGON ((-180 -20, -140 55, 10 0, -140 -60, -180 -20),", 
                  "(-150 -20, -100 -10, -110 20, -150 -20))"), 
             "POLYGON ((-10 0, 140 60, 160 0, 140 -55, -10 0))", 
             "POLYGON ((-125 0, 0 60, 40 5, 15 -45, -125 0))")
-pols <- data.frame(value = seq_along(p123), geometry = wk::as_wkt(p123))
-ex <- as.numeric(wk_bbox(pols))[c(1, 3, 2, 4)]
-r <- raster::raster(raster::extent(ex), res = 1)
-r <- fasterize(pols, r, field = "value", fun="sum")
+pols <- data.frame(value = seq_along(p123), geometry = wk::wkt(p123))
+ex <- as.numeric(wk::wk_bbox(pols))[c(1, 3, 2, 4)]
+r <- terra::rast(terra::ext(ex), res = 1)
+r <- fasterize(pols, r, field = "value", fun = "sum")
 plot(r)
+
+## without a template the grid is the extent of x, 256 cells on the long side
+fasterize(pols, field = "value")
+
+## a terra SpatVector works too
+v <- terra::vect(p123)
+v$value <- seq_along(p123)
+fasterize(v, r, field = "value", fun = "sum")
 }
 \references{
 Wylie, C., Romney, G., Evans, D., & Erdahl, A. (1967).
