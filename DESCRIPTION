@@ -11,17 +11,18 @@ Authors@R: c(
     person("Antoine", "Stevens", role = "ctb"),
     person("EcoHealth Alliance", role="cph"),
     person("USAID PREDICT", role = "fnd"))
-Description: Fast rasterization of polygons to a 'terra' raster grid. Takes
-   polygon vector or data frame objects (any geometry handled by 'wk', or a
-   'terra' vector) and is much faster than general purpose alternatives. 
-   There is support for setting the field used and background value, 
-   combining overlapping polygons, and splitting output into multiple layers. Uses the scan line algorithm attributed to
-   Wylie et al. (1967) <doi:10.1145/1465611.1465619>. Note that repository 
-   originally was hosted at 'Github' 'ecohealthalliance/fasterize' but was
-   migrated to 'hypertidy/fasterize' in March 2025, and can be found indexed
-   on 'R universe' <https://cran.r-universe.dev/fasterize>. 
+Description: Fast rasterization of polygons to a 'terra' raster grid, in
+   memory or written to file in blocks. Takes any polygon geometry handled
+   by 'wk' (or a data frame with such a column) or a 'terra' vector. There
+   is support for setting the burned value, combining overlapping polygons,
+   splitting output into layers, and categorical output. Uses the scan line
+   algorithm attributed to Wylie et al. (1967) <doi:10.1145/1465611.1465619>.
+   The repository was originally hosted at 'GitHub'
+   'ecohealthalliance/fasterize' and was migrated to 'hypertidy/fasterize'
+   in March 2025; development versions are on 'R-universe'
+   <https://hypertidy.r-universe.dev/fasterize>.
 License: MIT + file LICENSE
-URL: https://github.com/hypertidy/fasterize
+URL: https://github.com/hypertidy/fasterize, https://hypertidy.r-universe.dev/fasterize
 BugReports: https://github.com/hypertidy/fasterize/issues
 Suggests: 
     raster (>= 2.8-3),
