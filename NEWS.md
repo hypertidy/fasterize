@@ -2,7 +2,11 @@
 
 * fasterize now uses terra rather than raster: the template should be a terra SpatRaster and a SpatRaster is returned, with `by` giving a multi-layer SpatRaster. raster is no longer a dependency.
 
+* `fasterize()` gains `filename`, `overwrite` and `wopt` to write output directly to file in any format terra supports. Output is burned in blocks of rows sized by terra's memory settings, so grids much larger than memory can be written; with the default `filename = ""` terra uses a temporary file when the output won't fit in memory.
+
 * raster package templates (RasterLayer, RasterBrick) still work and return raster objects as before, with a once-per-session deprecation message.
+
+* `fasterize()`'s first argument is now `x` (was `sf`), reflecting that any wk-handleable geometry is accepted; `sf = ` still works.
 
 * terra SpatVector objects are accepted as input, including their fields for `field` and `by`.
 

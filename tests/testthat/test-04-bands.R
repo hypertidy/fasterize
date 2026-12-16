@@ -27,7 +27,7 @@ test_that("banded burns match a full burn, polygons overrunning an odd grid", {
 
 test_that("banded burns match a full burn for many-vertex polygons", {
   skip_if_not_installed("sf")
-  nc <- sf::read_sf(system.file("shape/nc.shp", package = "sf"))
+  nc <- sf::st_read(system.file("shape/nc.shp", package = "sf"), quiet = TRUE)
   grid <- grid_spec(terra::rast(terra::ext(nc), nrows = 301, ncols = 700))
   for (f in c("sum", "first", "last")) {
     expect_bands_match(burn_input(nc, field = "BIR74"), grid, bands = c(1L, 13L, 100L), fun = f)

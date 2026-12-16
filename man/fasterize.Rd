@@ -2,26 +2,31 @@
 % Please edit documentation in R/fasterize.R
 \name{fasterize}
 \alias{fasterize}
-\title{Rasterize a vector or dataframe object of polygons}
+\title{Rasterize polygons}
 \usage{
 fasterize(
-  sf,
+  x,
   raster,
   field = NULL,
   fun = "last",
   background = NA_real_,
-  by = NULL
+  by = NULL,
+  filename = "",
+  overwrite = FALSE,
+  wopt = list(),
+  sf
 )
 }
 \arguments{
-\item{sf}{a polygon vector or data frame object with a geometry column of
-POLYGON and/or MULTIPOLYGON (equivalent) objects, or a terra SpatVector.}
+\item{x}{polygons: a wk-handleable geometry vector, a data frame with a
+geometry column, or a terra SpatVector. Geometries that are not POLYGON
+or MULTIPOLYGON are dropped with a message.}
 
 \item{raster}{A terra SpatRaster used as a template for the output grid
 (extent, dimension, and crs). Any values or layers in the template are
 ignored. Can be created with \code{\link[terra:rast]{terra::rast()}}.}
 
-\item{field}{character (or numeric vector). The name of a column in \code{sf},
+\item{field}{character (or numeric vector). The name of a column in \code{x},
 providing a value for each of the polygons rasterized. If NULL (default),
 all polygons will be given a value of 1.  If a numeric vector this value
 will be used as the value given to the pixel.   (No recycling is done).}
@@ -36,17 +41,37 @@ summarize.}
 \item{background}{numeric. Value to put in the cells that are not covered by
 any of the features of x. Default is NA.}
 
-\item{by}{character.  The name of a column in \code{sf} by which to aggregate
+\item{by}{character.  The name of a column in \code{x} by which to aggregate
 layers.  If set, fasterize will return a multi-layer SpatRaster with as
 many layers as unique values of the \code{by} column, named by those values in
 order of first appearance.}
+
+\item{filename}{character. Output file name, in any format terra can
+write (chosen from the file extension or \code{wopt$filetype}). With the
+default \code{""} the output is in memory, unless terra decides it is too
+large, in which case it goes to a temporary file. Requires a SpatRaster
+template.
+
+Output is burned and written in blocks of rows, sized by terra's memory
+settings, so only one block of values is held in memory at a time. On a
+machine with plenty of memory terra will use few, large blocks; use
+\code{terra::terraOptions(memmax = )} to cap memory use (see
+\code{\link[terra:terraOptions]{terra::terraOptions()}}).}
+
+\item{overwrite}{logical. Overwrite \code{filename} if it exists?}
+
+\item{wopt}{list. Write options passed to \code{\link[terra:writeStart]{terra::writeStart()}}, such as
+\code{datatype}, \code{gdal} (creation options), \code{NAflag}, or \code{filetype}. See
+\code{\link[terra:writeRaster]{terra::writeRaster()}}.}
+
+\item{sf}{old name for \code{x}, still accepted.}
 }
 \value{
 A SpatRaster of the same size, extent, resolution and crs as the
-provided template.
+provided template. With \code{filename} the SpatRaster points to that file.
 }
 \description{
-Rasterize set of polygons
+Burn polygons, or values associated with them, into the cells of a grid.
 }
 \details{
 This is a high-performance alternative to \code{\link[terra:rasterize]{terra::rasterize()}} for polygons.
@@ -56,26 +81,31 @@ by \href{https://labs.wsu.edu/wayne-cochran/}{Wayne O. Cochran}. The algorithm
 is originally attributed to
 Wylie et al. (1967) \doi{10.1145/1465611.1465619}.
 
-Note that original implementation worked only for sf dataframes of class "sf", but this
-now works for any polygon vector (sfc, wkt, wkb, geos) or dataframe with a polygon vector
-supported by the wk package handlers, and terra SpatVector objects.
+Polygons may be any geometry vector handled by the wk package (e.g.
+\code{\link[wk:wkt]{wk::wkt()}}, \code{\link[wk:wkb]{wk::wkb()}}, geos geometry), a data frame with such a geometry
+column, or a terra SpatVector. A cell is burned when its centre is inside a
+polygon.
 
 Objects from the raster package (RasterLayer, RasterBrick) are still
 accepted as the template, in which case a raster package object is
 returned. This is deprecated: please use a terra SpatRaster.
 }
 \examples{
-library(wk)
 library(fasterize)
 p123 <- c(paste0("POLYGON ((-180 -20, -140 55, 10 0, -140 -60, -180 -20),", 
                  "(-150 -20, -100 -10, -110 20, -150 -20))"), 
             "POLYGON ((-10 0, 140 60, 160 0, 140 -55, -10 0))", 
             "POLYGON ((-125 0, 0 60, 40 5, 15 -45, -125 0))")
-pols <- data.frame(value = seq_along(p123), geometry = wk::as_wkt(p123))
-ex <- as.numeric(wk_bbox(pols))[c(1, 3, 2, 4)]
+pols <- data.frame(value = seq_along(p123), geometry = wk::wkt(p123))
+ex <- as.numeric(wk::wk_bbox(pols))[c(1, 3, 2, 4)]
 r <- terra::rast(terra::ext(ex), res = 1)
-r <- fasterize(pols, r, field = "value", fun="sum")
+r <- fasterize(pols, r, field = "value", fun = "sum")
 plot(r)
+
+## a terra SpatVector works too
+v <- terra::vect(p123)
+v$value <- seq_along(p123)
+fasterize(v, r, field = "value", fun = "sum")
 }
 \references{
 Wylie, C., Romney, G., Evans, D., & Erdahl, A. (1967).

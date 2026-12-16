@@ -27,6 +27,7 @@ Suggests:
     raster (>= 2.8-3),
     sf,
     testthat,
+    withr,
     microbenchmark,
     knitr,
     rmarkdown,

@@ -18,3 +18,9 @@ r1 <- terra::rast(terra::ext(-180, 160, -60, 60), res = 1, crs = "")
 cell <- function(x, row, col, layer = 1) {
   unname(terra::values(x)[terra::cellFromRowCol(x, row, col), layer])
 }
+
+withr_tempfile <- function(fileext, env = parent.frame()) {
+  f <- tempfile(fileext = fileext)
+  withr::defer(unlink(paste0(f, c("", ".aux.xml"))), envir = env)
+  f
+}

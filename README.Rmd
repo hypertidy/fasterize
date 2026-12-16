@@ -37,7 +37,7 @@ Fast polygon-to-raster conversion, burn polygon shapes and/or values into pixels
 [**terra**](https://cran.r-project.org/package=terra) raster grid.
 
 Functionality is limited to rasterizing polygons, from any geometry format handled by [**wk**](https://cran.r-project.org/package=wk)
-(sf, wkt, wkb, geos, ...) or a terra SpatVector.
+(wkt, wkb, geos, sf, ...) or a terra SpatVector.
 
 ## Installation
 

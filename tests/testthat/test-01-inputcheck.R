@@ -67,3 +67,10 @@ test_that("template must be a SpatRaster", {
 test_that("disallowed aggregation function is rejected", {
   expect_snapshot(error = TRUE, fasterize(pols, r1, field = "value", fun = "yo"))
 })
+
+test_that("the old argument name 'sf' still works", {
+  expect_equal(
+    terra::values(fasterize(sf = pols, raster = r1, field = "value")),
+    terra::values(fasterize(pols, r1, field = "value"))
+  )
+})

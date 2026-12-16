@@ -19,8 +19,8 @@ knitr::opts_chunk$set(comment = "#>", fig.width = 7, fig.height = 4)
 [**terra**](https://cran.r-project.org/package=terra) raster grid.
 
 Functionality is limited to rasterizing polygons, from any geometry
-format handled by [**wk**](https://cran.r-project.org/package=wk) (sf,
-wkt, wkb, geos, ...) or a terra SpatVector.
+format handled by [**wk**](https://cran.r-project.org/package=wk) (wkt,
+wkb, geos, sf, ...) or a terra SpatVector.
 
 ## Installation
 

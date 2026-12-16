@@ -27,7 +27,7 @@
       fasterize(pols, r1, field = "hello")
     Condition
       Error:
-      ! field 'hello' not found in 'sf'
+      ! field 'hello' not found in 'x'
 
 ---
 
@@ -51,7 +51,7 @@
       fasterize(pols, r1, by = "hello")
     Condition
       Error:
-      ! 'by' must be the name of a column in 'sf'
+      ! 'by' must be the name of a column in 'x'
 
 # template must be a SpatRaster
 

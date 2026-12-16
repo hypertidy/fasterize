@@ -1,6 +1,6 @@
-#' Rasterize a vector or dataframe object of polygons
+#' Rasterize polygons
 #'
-#' Rasterize set of polygons
+#' Burn polygons, or values associated with them, into the cells of a grid.
 #'
 #' This is a high-performance alternative to [terra::rasterize()] for polygons.
 #'
@@ -9,20 +9,22 @@
 #' is originally attributed to
 #' Wylie et al. (1967) \doi{10.1145/1465611.1465619}. 
 #'
-#' Note that original implementation worked only for sf dataframes of class "sf", but this 
-#' now works for any polygon vector (sfc, wkt, wkb, geos) or dataframe with a polygon vector
-#' supported by the wk package handlers, and terra SpatVector objects.
+#' Polygons may be any geometry vector handled by the wk package (e.g.
+#' [wk::wkt()], [wk::wkb()], geos geometry), a data frame with such a geometry
+#' column, or a terra SpatVector. A cell is burned when its centre is inside a
+#' polygon.
 #'
 #' Objects from the raster package (RasterLayer, RasterBrick) are still
 #' accepted as the template, in which case a raster package object is
 #' returned. This is deprecated: please use a terra SpatRaster.
 #'
-#' @param sf a polygon vector or data frame object with a geometry column of
-#'   POLYGON and/or MULTIPOLYGON (equivalent) objects, or a terra SpatVector.
+#' @param x polygons: a wk-handleable geometry vector, a data frame with a
+#'   geometry column, or a terra SpatVector. Geometries that are not POLYGON
+#'   or MULTIPOLYGON are dropped with a message.
 #' @param raster A terra SpatRaster used as a template for the output grid
 #'   (extent, dimension, and crs). Any values or layers in the template are
 #'   ignored. Can be created with [terra::rast()].
-#' @param field character (or numeric vector). The name of a column in `sf`,
+#' @param field character (or numeric vector). The name of a column in `x`,
 #' providing a value for each of the polygons rasterized. If NULL (default),
 #' all polygons will be given a value of 1.  If a numeric vector this value
 #' will be used as the value given to the pixel.   (No recycling is done). 
@@ -34,44 +36,101 @@
 #' summarize.
 #' @param background numeric. Value to put in the cells that are not covered by
 #' any of the features of x. Default is NA.
-#' @param by character.  The name of a column in `sf` by which to aggregate
+#' @param by character.  The name of a column in `x` by which to aggregate
 #' layers.  If set, fasterize will return a multi-layer SpatRaster with as
 #' many layers as unique values of the `by` column, named by those values in
 #' order of first appearance.
+#' @param filename character. Output file name, in any format terra can
+#'   write (chosen from the file extension or `wopt$filetype`). With the
+#'   default `""` the output is in memory, unless terra decides it is too
+#'   large, in which case it goes to a temporary file. Requires a SpatRaster
+#'   template.
+#'
+#'   Output is burned and written in blocks of rows, sized by terra's memory
+#'   settings, so only one block of values is held in memory at a time. On a
+#'   machine with plenty of memory terra will use few, large blocks; use
+#'   `terra::terraOptions(memmax = )` to cap memory use (see
+#'   [terra::terraOptions()]).
+#' @param overwrite logical. Overwrite `filename` if it exists?
+#' @param wopt list. Write options passed to [terra::writeStart()], such as
+#'   `datatype`, `gdal` (creation options), `NAflag`, or `filetype`. See
+#'   [terra::writeRaster()].
+#' @param sf old name for `x`, still accepted.
 #' @return A SpatRaster of the same size, extent, resolution and crs as the
-#' provided template.
+#' provided template. With `filename` the SpatRaster points to that file.
 #' @references Wylie, C., Romney, G., Evans, D., & Erdahl, A. (1967).
 #'   Half-tone perspective drawings by computer. Proceedings of the November
 #'   14-16, 1967, Fall Joint Computer Conference. AFIPS '67 (Fall).
 #'   \doi{10.1145/1465611.1465619}
 #' @examples
-#' library(wk)
 #' library(fasterize)
 #' p123 <- c(paste0("POLYGON ((-180 -20, -140 55, 10 0, -140 -60, -180 -20),", 
 #'                  "(-150 -20, -100 -10, -110 20, -150 -20))"), 
 #'             "POLYGON ((-10 0, 140 60, 160 0, 140 -55, -10 0))", 
 #'             "POLYGON ((-125 0, 0 60, 40 5, 15 -45, -125 0))")
-#' pols <- data.frame(value = seq_along(p123), geometry = wk::as_wkt(p123))
-#' ex <- as.numeric(wk_bbox(pols))[c(1, 3, 2, 4)]
+#' pols <- data.frame(value = seq_along(p123), geometry = wk::wkt(p123))
+#' ex <- as.numeric(wk::wk_bbox(pols))[c(1, 3, 2, 4)]
 #' r <- terra::rast(terra::ext(ex), res = 1)
-#' r <- fasterize(pols, r, field = "value", fun="sum")
+#' r <- fasterize(pols, r, field = "value", fun = "sum")
 #' plot(r)
+#'
+#' ## a terra SpatVector works too
+#' v <- terra::vect(p123)
+#' v$value <- seq_along(p123)
+#' fasterize(v, r, field = "value", fun = "sum")
 #' @export
-fasterize <- function(sf, raster, field = NULL, fun = "last", background = NA_real_, by = NULL) {
+fasterize <- function(x, raster, field = NULL, fun = "last", background = NA_real_, by = NULL,
+                      filename = "", overwrite = FALSE, wopt = list(), sf) {
+  ## the first argument used to be called 'sf', keep `sf = ` callers working
+  if (missing(x) && !missing(sf)) x <- sf
   grid <- grid_spec(raster)
-  input <- burn_input(sf, field, by)
+  check_fun(fun)
+  input <- burn_input(x, field, by)
+  if (inherits(raster, "SpatRaster")) {
+    return(burn_terra(input, raster, grid, fun, background, filename, overwrite, wopt))
+  }
+  if (!identical(filename, "")) {
+    stop("'filename' requires a terra SpatRaster template", call. = FALSE)
+  }
   values <- burn_rows(input, grid, fun, background)
-  grid_output(raster, values, input$layer_names, multi = !is.null(by))
+  raster_output(raster, values, input$layer_names, multi = !is.null(by))
+}
+
+## burn row blocks chosen by terra, written to memory, 'filename' or a
+## temporary file when the output is too large for memory
+burn_terra <- function(input, raster, grid, fun, background, filename, overwrite, wopt) {
+  if (!is.list(wopt)) stop("'wopt' must be a list", call. = FALSE)
+  out <- terra::rast(raster, nlyrs = length(input$layer_names), names = input$layer_names)
+  blocks <- do.call(
+    terra::writeStart,
+    c(list(out, filename = filename, overwrite = overwrite), wopt)
+  )
+  done <- FALSE
+  on.exit(if (!done) try(terra::writeStop(out), silent = TRUE))
+  for (i in seq_len(blocks$n)) {
+    values <- burn_rows(input, grid, fun, background, row = blocks$row[i], nrows = blocks$nrows[i])
+    terra::writeValues(out, values, blocks$row[i], blocks$nrows[i])
+  }
+  out <- terra::writeStop(out)
+  done <- TRUE
+  out
+}
+
+check_fun <- function(fun) {
+  ok <- c("sum", "first", "last", "min", "max", "count", "any")
+  if (!is.character(fun) || length(fun) != 1L || !fun %in% ok) {
+    stop(sprintf("'fun' has an invalid value: %s. See ?fasterize for allowed values", format(fun)[1L]), call. = FALSE)
+  }
 }
 
 ## polygons as sfc, with one value and one 0-based output layer per polygon
-burn_input <- function(sf, field = NULL, by = NULL) {
-  if (inherits(sf, "SpatVector")) {
-    data <- terra::values(sf)
-    geom <- wk::wkb(terra::geom(sf, wkb = TRUE))
+burn_input <- function(x, field = NULL, by = NULL) {
+  if (inherits(x, "SpatVector")) {
+    data <- terra::values(x)
+    geom <- wk::wkb(terra::geom(x, wkb = TRUE))
   } else {
-    data <- sf
-    geom <- sf
+    data <- x
+    geom <- x
   }
 
   types <- wk::wk_meta(geom)$geometry_type
@@ -119,7 +178,7 @@ field_values <- function(data, field, n) {
   }
   if (is.character(field) && length(field) == 1L) {
     if (!field %in% names(data)) {
-      stop(sprintf("field '%s' not found in 'sf'", field), call. = FALSE)
+      stop(sprintf("field '%s' not found in 'x'", field), call. = FALSE)
     }
     field <- data[[field]]
   } else if (length(field) != n) {
@@ -137,7 +196,7 @@ by_values <- function(data, by, n) {
     return(NULL)
   }
   if (!is.character(by) || length(by) != 1L || !by %in% names(data)) {
-    stop("'by' must be the name of a column in 'sf'", call. = FALSE)
+    stop("'by' must be the name of a column in 'x'", call. = FALSE)
   }
   as.character(data[[by]])
 }
@@ -162,10 +221,7 @@ grid_spec <- function(x) {
   stop("'raster' must be a terra SpatRaster", call. = FALSE)
 }
 
-grid_output <- function(x, values, layer_names, multi) {
-  if (inherits(x, "SpatRaster")) {
-    return(terra::rast(x, nlyrs = ncol(values), vals = values, names = layer_names))
-  }
+raster_output <- function(x, values, layer_names, multi) {
   raster_deprecated()
   template <- raster::raster(x)
   if (multi) {
