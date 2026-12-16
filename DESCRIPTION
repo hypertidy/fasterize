@@ -1,11 +1,11 @@
 Package: fasterize
 Title: Fast Polygon to Raster Conversion 
-Version: 1.1.0.9001
+Version: 1.1.0.9002
 Authors@R: c(
     person("Noam", "Ross", , "ross@ecohealthalliance.org",
            role = c("aut"),
            comment=c("Original author", ORCID = "0000-0002-2136-0000")),
-    person("Michael", "Sumner",, "mdsumner@gmail.com", role = c("cre", "ctb"),
+    person("Michael", "Sumner",, "mdsumner@gmail.com", role = c("aut", "cre", "ctb"),
            comment=c(ORCID = "0000-0002-2471-7511")),
     person("Jeroen", "Ooms", role = "ctb"),
     person("Antoine", "Stevens", role = "ctb"),

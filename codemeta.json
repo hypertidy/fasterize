@@ -11,7 +11,7 @@
   "codeRepository": "https://github.com/hypertidy/fasterize",
   "issueTracker": "https://github.com/hypertidy/fasterize/issues",
   "license": "https://spdx.org/licenses/MIT",
-  "version": "1.1.0.9001",
+  "version": "1.1.0.9002",
   "programmingLanguage": {
     "@type": "ComputerLanguage",
     "name": "R",
@@ -31,6 +31,13 @@
       "familyName": "Ross",
       "email": "ross@ecohealthalliance.org",
       "@id": "https://orcid.org/0000-0002-2136-0000"
+    },
+    {
+      "@type": "Person",
+      "givenName": "Michael",
+      "familyName": "Sumner",
+      "email": "mdsumner@gmail.com",
+      "@id": "https://orcid.org/0000-0002-2471-7511"
     }
   ],
   "creator": [
@@ -239,7 +246,7 @@
     },
     "SystemRequirements": null
   },
-  "fileSize": "9849.711KB",
+  "fileSize": "9849.718KB",
   "releaseNotes": "https://github.com/hypertidy/fasterize/blob/main/NEWS.md",
   "readme": "https://github.com/hypertidy/fasterize/blob/main/README.md",
   "contIntegration": [
