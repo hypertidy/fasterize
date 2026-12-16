@@ -123,42 +123,71 @@ check_fun <- function(fun) {
   }
 }
 
-## polygons as sfc, with one value and one 0-based output layer per polygon
+## polygons as flat ring coordinates, with one value and one 0-based output
+## layer per polygon
 burn_input <- function(x, field = NULL, by = NULL) {
   if (inherits(x, "SpatVector")) {
     data <- terra::values(x)
-    geom <- wk::wkb(terra::geom(x, wkb = TRUE))
+    n <- nrow(x)
+    keep <- if (terra::geomtype(x) == "polygons") seq_len(n) else integer()
   } else {
     data <- x
-    geom <- x
+    types <- wk::wk_meta(x)$geometry_type
+    n <- length(types)
+    keep <- which(types %in% c(3, 6))
   }
-
-  types <- wk::wk_meta(geom)$geometry_type
-  n <- length(types)
   vals <- field_values(data, field, n)
   by_vals <- by_values(data, by, n)
 
-  bad <- !types %in% c(3, 6)
-  if (all(bad)) stop("no polygon geometries to fasterize", call. = FALSE)
+  if (length(keep) == 0L) stop("no polygon geometries to fasterize", call. = FALSE)
+  if (length(keep) < n) {
+    message(sprintf("removing %i geometries that are not polygon or multipolygon equivalent", n - length(keep)))
+    vals <- vals[keep]
+    by_vals <- by_vals[keep]
+  }
 
-  ## sfc lists of POLYGON/MULTIPOLYGON are what the scanline code walks
-  polygons <- wk::wk_handle(geom, wk::sfc_writer())
-  if (any(bad)) {
-    message(sprintf("removing %i geometries that are not polygon or multipolygon equivalent", sum(bad)))
-    polygons <- polygons[!bad]
-    vals <- vals[!bad]
-    by_vals <- by_vals[!bad]
+  if (inherits(x, "SpatVector")) {
+    g <- terra::geom(x)
+    rings <- flat_rings(g[, "geom"], g[, "part"], g[, "hole"], g[, "x"], g[, "y"], keep)
+  } else {
+    co <- wk::wk_coords(x)
+    rings <- flat_rings(co$feature_id, co$part_id, co$ring_id, co$x, co$y, keep)
   }
 
   if (is.null(by_vals)) {
-    layer <- integer(length(polygons))
+    layer <- integer(length(keep))
     layer_names <- "layer"
   } else {
     layer_names <- unique(by_vals)
     layer <- match(by_vals, layer_names) - 1L
     layer_names[is.na(layer_names)] <- "NA"
   }
-  list(polygons = polygons, values = vals, layer = layer, layer_names = layer_names)
+  c(rings, list(values = vals, layer = layer, layer_names = layer_names))
+}
+
+## vertex table (one row per vertex, in feature order) to offsets: ring r is
+## vertices ring_start[r]:(ring_start[r + 1] - 1) and polygon p is rings
+## poly_ring_start[p]:(poly_ring_start[p + 1] - 1), all 0-based; polygon p is
+## feature keep[p], a feature with no vertices has no rings
+flat_rings <- function(feature, part, ring, x, y, keep) {
+  rows <- feature %in% keep
+  feature <- feature[rows]
+  part <- part[rows]
+  ring <- ring[rows]
+  n <- length(feature)
+  if (n == 0L) {
+    return(list(x = double(), y = double(), ring_start = 0L,
+                poly_ring_start = integer(length(keep) + 1L)))
+  }
+  new_ring <- c(TRUE, feature[-1L] != feature[-n] | part[-1L] != part[-n] | ring[-1L] != ring[-n])
+  starts <- which(new_ring)
+  poly <- match(feature[starts], keep)
+  list(
+    x = as.double(x[rows]),
+    y = as.double(y[rows]),
+    ring_start = as.integer(c(starts, n + 1L) - 1L),
+    poly_ring_start = as.integer(c(0L, cumsum(tabulate(poly, length(keep)))))
+  )
 }
 
 ## burn grid rows row:(row + nrows - 1) (1-based, as terra::writeValues),
@@ -166,7 +195,8 @@ burn_input <- function(x, field = NULL, by = NULL) {
 burn_rows <- function(input, grid, fun = "last", background = NA_real_,
                       row = 1L, nrows = grid$dimension[1L] - row + 1L) {
   fasterize_cpp(
-    input$polygons, input$values, input$layer, length(input$layer_names),
+    input$x, input$y, input$ring_start, input$poly_ring_start,
+    input$values, input$layer, length(input$layer_names),
     grid$extent, grid$dimension, fun, as.numeric(background),
     as.integer(row - 1L), as.integer(nrows)
   )

@@ -8,7 +8,9 @@
 
 // Burn polygons into a dense array of cell values.
 //
-// polygons:   list of sfc POLYGON/MULTIPOLYGON geometries
+// x, y:            vertex coordinates of all rings
+// ring_start:      ring r is vertices [ring_start[r], ring_start[r + 1])
+// poly_ring_start: polygon p is rings [poly_ring_start[p], poly_ring_start[p + 1])
 // field_vals: one value per polygon
 // layer:      0-based output layer for each polygon
 // n_layers:   number of output layers
@@ -21,7 +23,10 @@
 // order (the cell order used by terra and raster).
 
 // [[Rcpp::export]]
-Rcpp::NumericMatrix fasterize_cpp(Rcpp::List &polygons,
+Rcpp::NumericMatrix fasterize_cpp(Rcpp::NumericVector &x,
+                                  Rcpp::NumericVector &y,
+                                  Rcpp::IntegerVector &ring_start,
+                                  Rcpp::IntegerVector &poly_ring_start,
                                   Rcpp::NumericVector &field_vals,
                                   Rcpp::IntegerVector &layer,
                                   int n_layers,
@@ -50,9 +55,13 @@ Rcpp::NumericMatrix fasterize_cpp(Rcpp::List &polygons,
                           false, true);
   raster_array.fill(NA_REAL);
 
-  for (R_xlen_t i = 0; i < polygons.size(); ++i) {
+  R_xlen_t n_poly = poly_ring_start.size() - 1;
+  for (R_xlen_t i = 0; i < n_poly; ++i) {
+    std::list<Edge> edges;
+    edgelist(x.begin(), y.begin(), ring_start.begin(),
+             poly_ring_start[i], poly_ring_start[i + 1], ras, edges);
     double value = field_vals[i];
-    rasterize_polygon(raster_array.slice(layer[i]), polygons[i], value,
+    rasterize_polygon(raster_array.slice(layer[i]), edges, value,
                       ras, pixel_function, y0, y1);
   }
 

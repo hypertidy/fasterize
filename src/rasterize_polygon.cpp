@@ -1,12 +1,11 @@
 #include <RcppArmadillo.h>
 #include "edge.h"
-#include "edgelist.h"
 #include "pixelfn.h"
 #include "rasterize_polygon.h"
 // [[Rcpp::plugins(cpp11)]
 // [[Rcpp::depends(RcppArmadillo)]]
 
-// Rasterize a single polygon into grid rows [y0, y1)
+// Rasterize a single polygon, given by its edge list, into grid rows [y0, y1)
 //
 // `raster` holds only the window: it is ncol x (y1 - y0), and grid row
 // `yline` is written to column `yline - y0`. A full burn is y0 = 0,
@@ -14,7 +13,7 @@
 //
 // Based on https://ezekiel.encs.vancouver.wsu.edu/~cs442/lectures/rasterization/polyfill/polyfill.pdf #nolint
 
-void rasterize_polygon(arma::mat &raster, Rcpp::RObject polygon,
+void rasterize_polygon(arma::mat &raster, std::list<Edge> &edges,
                        double &poly_value,
                        RasterInfo &ras, PixelFn &pixel_function,
                        arma::uword y0, arma::uword y1) {
@@ -23,9 +22,6 @@ void rasterize_polygon(arma::mat &raster, Rcpp::RObject polygon,
   arma::uword counter, xstart, xend, xpix;
   xstart = 0;
 
-  //Create the list of all edges of the polygon, fill and sort it
-  std::list<Edge> edges;
-  edgelist(polygon, ras, edges);
   // nothing to burn, e.g. polygon entirely outside the grid
   if (edges.empty()) return;
   edges.sort(less_by_ystart());

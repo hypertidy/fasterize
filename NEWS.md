@@ -16,6 +16,8 @@
 
 * Clearer errors for a `field` or `by` column that is missing or not usable.
 
+* Polygon coordinates are now passed to the scanline as flat ring tables (from `wk::wk_coords()`, or `terra::geom()` for a SpatVector), which is faster for many small polygons. Unclosed rings are now closed rather than missing an edge.
+
 * Polygons that lie entirely outside the grid no longer touch undefined memory.
 
 * Migrated home of repository to https://github.com/hypertidy/fasterize (issue #57). 
