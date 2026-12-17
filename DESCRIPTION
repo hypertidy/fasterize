@@ -22,7 +22,8 @@ Description: Fast rasterization of polygons to a 'terra' raster grid, in
    in March 2025; development versions are on 'R-universe'
    <https://hypertidy.r-universe.dev/fasterize>.
 License: MIT + file LICENSE
-URL: https://github.com/hypertidy/fasterize, https://hypertidy.r-universe.dev/fasterize
+URL: https://hypertidy.github.io/fasterize/, https://github.com/hypertidy/fasterize,
+    https://hypertidy.r-universe.dev/fasterize
 BugReports: https://github.com/hypertidy/fasterize/issues
 Suggests: 
     raster (>= 2.8-3),

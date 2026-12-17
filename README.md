@@ -68,7 +68,7 @@ r <- terra::rast(terra::ext(-180, 160, -60, 60), res = 1)
 fasterize(pols, r, field = "value", fun = "sum") |> plot()
 ```
 
-![](vignettes/readme-example-1-1.png)<!-- -->
+<img src="man/figures/README-example-1-1.png" alt="Three overlapping polygons burned into a grid, cell values the sum of the polygon values covering each cell"  />
 
 `fun` combines overlapping polygons: one of “sum”, “mean”, “first”,
 “last”, “min”, “max”, “count” or “any”.
@@ -141,7 +141,7 @@ fasterize(nc, big, field = "BIR74", filename = tif,
 #> resolution  : 0.0003940833, 0.0002707657  (x, y)
 #> extent      : -84.32385, -75.45698, 33.88199, 36.58965  (xmin, xmax, ymin, ymax)
 #> coord. ref. : lon/lat NAD27 (EPSG:4267)
-#> source      : file117772e745ee1.tif
+#> source      : file13d9b32e0fe8ed.tif
 #> name        : layer
 #> min value   :   248
 #> max value   : 21588
@@ -173,9 +173,9 @@ bench <- microbenchmark::microbenchmark(
 )
 print(bench, digits = 3)
 #> Unit: milliseconds
-#>       expr  min   lq  mean median    uq   max neval
-#>      terra 74.9 83.2 154.4  173.7 181.3 270.1    10
-#>  fasterize 26.6 27.9  42.4   42.6  53.9  57.4    10
+#>       expr  min    lq  mean median    uq max neval
+#>      terra 75.4 116.1 157.2  173.5 180.6 227    10
+#>  fasterize 26.7  28.7  41.4   37.3  51.4  68    10
 ```
 
 In our tests fasterize was 2 to 5 times faster than
@@ -253,5 +253,7 @@ Please note that this project is released with a [Contributor Code of
 Conduct](CODE_OF_CONDUCT.md). By participating in this project you agree
 to abide by its terms.
 
-[![https://www.ecohealthalliance.org/](vignettes/eha-footer.png)](https://www.ecohealthalliance.org/)
-[![https://ohi.vetmed.ucdavis.edu/programs-projects/predict-project](vignettes/predictfooter.png)](https://ohi.vetmed.ucdavis.edu/programs-projects/predict-project)
+[![EcoHealth
+Alliance](man/figures/eha-footer.png)](https://www.ecohealthalliance.org/)
+[![USAID
+PREDICT](man/figures/predictfooter.png)](https://ohi.vetmed.ucdavis.edu/programs-projects/predict-project)

@@ -10,7 +10,7 @@ knitr::opts_chunk$set(
   collapse = TRUE,
   fig.width = 7,
   fig.height = 4,
-  fig.path = "vignettes/readme-",
+  fig.path = "man/figures/README-",
   cache = FALSE
 )
 ```
@@ -57,7 +57,7 @@ depends on terra, which needs GDAL, GEOS and PROJ.
 `fasterize(x, raster, field, fun)` burns the polygons in `x` into the grid
 of `raster`.
 
-```{r example-1}
+```{r example-1, fig.alt = "Three overlapping polygons burned into a grid, cell values the sum of the polygon values covering each cell"}
 library(fasterize)
 p123 <- c(
   paste0("POLYGON ((-180 -20, -140 55, 10 0, -140 -60, -180 -20),",
@@ -209,5 +209,5 @@ Please note that this project is released with a
 [Contributor Code of Conduct](CODE_OF_CONDUCT.md). By participating in this
 project you agree to abide by its terms.
 
-[![https://www.ecohealthalliance.org/](vignettes/eha-footer.png)](https://www.ecohealthalliance.org/)
-[![https://ohi.vetmed.ucdavis.edu/programs-projects/predict-project](vignettes/predictfooter.png)](https://ohi.vetmed.ucdavis.edu/programs-projects/predict-project)
+[![EcoHealth Alliance](man/figures/eha-footer.png)](https://www.ecohealthalliance.org/)
+[![USAID PREDICT](man/figures/predictfooter.png)](https://ohi.vetmed.ucdavis.edu/programs-projects/predict-project)

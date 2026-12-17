@@ -1,0 +1,53 @@
+url: https://hypertidy.github.io/fasterize/
+
+template:
+  bootstrap: 5
+  light-switch: true
+  bslib:
+    primary: "#1F6F8B"
+    link-color: "#1F6F8B"
+    base_font: {google: "Inter"}
+    heading_font: {google: "Inter Tight"}
+    code_font: {google: "JetBrains Mono"}
+
+home:
+  title: Fast polygon to raster conversion
+  description: >
+    Burn polygons, or values attached to them, into the cells of a terra
+    raster grid, in memory or written to file in blocks. Any geometry handled
+    by wk, or a terra SpatVector.
+  links:
+  - text: Development builds on R-universe
+    href: https://hypertidy.r-universe.dev/fasterize
+
+authors:
+  Noam Ross:
+    href: https://www.noamross.net
+  Michael Sumner:
+    href: https://github.com/mdsumner
+  footer:
+    roles: [cre, aut]
+    text: "Developed by"
+
+navbar:
+  structure:
+    left:  [intro, reference, news]
+    right: [search, github, lightswitch]
+
+reference:
+- title: Rasterize polygons
+  desc: >
+    Burn polygons into a terra SpatRaster, by the cell-centre rule, in
+    memory or to file.
+  contents:
+  - fasterize
+
+news:
+  releases:
+  - text: "fasterize 2.0.0"
+    href: https://github.com/hypertidy/fasterize/releases
+
+footer:
+  structure:
+    left: developed_by
+    right: built_with
