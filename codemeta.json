@@ -11,7 +11,7 @@
   "codeRepository": "https://github.com/hypertidy/fasterize",
   "issueTracker": "https://github.com/hypertidy/fasterize/issues",
   "license": "https://spdx.org/licenses/MIT",
-  "version": "1.1.0.9002",
+  "version": "2.0.0",
   "programmingLanguage": {
     "@type": "ComputerLanguage",
     "name": "R",
@@ -246,7 +246,7 @@
     },
     "SystemRequirements": null
   },
-  "fileSize": "9849.718KB",
+  "fileSize": "9849.968KB",
   "releaseNotes": "https://github.com/hypertidy/fasterize/blob/main/NEWS.md",
   "readme": "https://github.com/hypertidy/fasterize/blob/main/README.md",
   "contIntegration": [

@@ -1,4 +1,4 @@
-# fasterize dev
+# fasterize 2.0.0
 
 * fasterize now uses terra rather than raster: the template should be a terra SpatRaster and a SpatRaster is returned, with `by` giving a multi-layer SpatRaster. raster is no longer a dependency.
 
