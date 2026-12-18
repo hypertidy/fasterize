@@ -61,10 +61,16 @@
 - terra SpatVector objects are accepted as input, including their fields
   for `field` and `by`.
 
-- The
-  [`plot()`](https://hypertidy.github.io/fasterize/reference/plot.md)
-  method is now re-exported from terra, and the `raster()` re-export has
-  been removed.
+- terra is now in Depends, so it is attached with fasterize and its
+  methods
+  ([`plot()`](https://rspatial.github.io/terra/reference/plot.html),
+  [`values()`](https://rspatial.github.io/terra/reference/values.html),
+  [`writeRaster()`](https://rspatial.github.io/terra/reference/writeRaster.html),
+  …) work on the output directly. fasterize no longer re-exports
+  [`plot()`](https://rspatial.github.io/terra/reference/plot.html)
+  (which masked
+  [`graphics::plot()`](https://rdrr.io/r/graphics/plot.default.html)) or
+  `raster()`. R \>= 4.1.0 is required.
 
 - Dropping non-polygon geometries now also drops their `field` and `by`
   values (previously this failed or misaligned values).

@@ -18,6 +18,8 @@ Fast polygons-to-raster conversion
 
 Useful links:
 
+- <https://hypertidy.github.io/fasterize/>
+
 - <https://github.com/hypertidy/fasterize>
 
 - <https://hypertidy.r-universe.dev/fasterize>

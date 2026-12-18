@@ -21,14 +21,7 @@ grid of `raster`.
 ``` r
 
 library(fasterize)
-#> 
-#> Attaching package: 'fasterize'
-#> The following object is masked from 'package:graphics':
-#> 
-#>     plot
-#> The following object is masked from 'package:base':
-#> 
-#>     plot
+#> Loading required package: terra
 p123 <- c(
   paste0("POLYGON ((-180 -20, -140 55, 10 0, -140 -60, -180 -20),",
          "(-150 -20, -100 -10, -110 20, -150 -20))"),
@@ -123,7 +116,7 @@ fasterize(lux, grid, field = "POP", filename = tif,
 #> resolution  : 0.000392056, 0.0003669071  (x, y)
 #> extent      : 5.74414, 6.528252, 49.44781, 50.18162  (xmin, xmax, ymin, ymax)
 #> coord. ref. : lon/lat WGS 84 (EPSG:4326)
-#> source      : file24c45824eb2e.tif
+#> source      : file1e5c76f454fd.tif
 #> name        :  layer
 #> min value   :   5163
 #> max value   : 182607
@@ -169,9 +162,9 @@ each cell covered by a polygon, see the packages below.
   does polygons, lines and points, with options like `touches`, `cover`
   and `update`. fasterize does polygons only, with the cell-centre rule,
   faster.
-- **[GDAL](https://gdal.org/programs/gdal_rasterize.html)** rasterize
-  (`gdal_rasterize`, or `gdalraster` and `vapour` in R) burns into
-  existing datasets of any size, with “all touched” and add modes.
+- **[GDAL](https://gdal.org/en/stable/programs/gdal_rasterize.html)**
+  rasterize (`gdal_rasterize`, or `gdalraster` and `vapour` in R) burns
+  into existing datasets of any size, with “all touched” and add modes.
 - **[exactextract](https://github.com/isciences/exactextract)** by
   Daniel Baston (in R,
   [exactextractr](https://CRAN.R-project.org/package=exactextractr))
@@ -195,14 +188,12 @@ GDAL.
 
 ## History
 
-fasterize was written by Noam Ross at [EcoHealth
-Alliance](https://www.ecohealthalliance.org/) under the USAID PREDICT
-project, as a drop-in replacement for
+fasterize was written by Noam Ross at EcoHealth Alliance under the USAID
+PREDICT project, as a drop-in replacement for
 [`raster::rasterize()`](https://rspatial.github.io/terra/reference/rasterize.html)
 with polygons. Michael Sumner took over maintenance in December 2022,
 and the repository moved from ‘ecohealthalliance/fasterize’ to
 <https://github.com/hypertidy/fasterize> in March 2025.
 
-[![EcoHealth
-Alliance](eha-footer.png)](https://www.ecohealthalliance.org/) [![USAID
+![EcoHealth Alliance](eha-footer.png)[![USAID
 PREDICT](predictfooter.png)](https://ohi.vetmed.ucdavis.edu/programs-projects/predict-project)

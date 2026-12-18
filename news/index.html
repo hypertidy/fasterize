@@ -17,6 +17,10 @@
     <div id="navbar" class="collapse navbar-collapse ms-3">
       <ul class="navbar-nav me-auto"><li class="nav-item"><a class="nav-link" href="../articles/fasterize.html">Get started</a></li>
 <li class="nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
+<li class="nav-item dropdown">
+  <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/global-boundaries.html">A global grid: country boundaries at 288 million cells</a></li>
+  </ul></li>
 <li class="active nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-news" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">News</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-news"><li><h6 class="dropdown-header" data-toc-skip>Releases</h6></li>
@@ -58,7 +62,7 @@
 <li><p>BREAKING: with the default <code>field = NULL</code>, <code><a href="../reference/fasterize.html">fasterize()</a></code> now burns each polygon’s index in <code>x</code> (row number) rather than 1, so cell values identify polygons (<a href="https://github.com/hypertidy/fasterize/issues/51" class="external-link">#51</a>). Use <code>field = 1</code> for the previous behaviour; a single <code>field</code> value is now recycled.</p></li>
 <li><p><code><a href="../reference/fasterize.html">fasterize()</a></code>’s first argument is now <code>x</code> (was <code>sf</code>), reflecting that any wk-handleable geometry is accepted; <code>sf =</code> still works.</p></li>
 <li><p>terra SpatVector objects are accepted as input, including their fields for <code>field</code> and <code>by</code>.</p></li>
-<li><p>The <code><a href="../reference/plot.html">plot()</a></code> method is now re-exported from terra, and the <code>raster()</code> re-export has been removed.</p></li>
+<li><p>terra is now in Depends, so it is attached with fasterize and its methods (<code><a href="https://rspatial.github.io/terra/reference/plot.html" class="external-link">plot()</a></code>, <code><a href="https://rspatial.github.io/terra/reference/values.html" class="external-link">values()</a></code>, <code><a href="https://rspatial.github.io/terra/reference/writeRaster.html" class="external-link">writeRaster()</a></code>, …) work on the output directly. fasterize no longer re-exports <code><a href="https://rspatial.github.io/terra/reference/plot.html" class="external-link">plot()</a></code> (which masked <code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">graphics::plot()</a></code>) or <code>raster()</code>. R &gt;= 4.1.0 is required.</p></li>
 <li><p>Dropping non-polygon geometries now also drops their <code>field</code> and <code>by</code> values (previously this failed or misaligned values).</p></li>
 <li><p>Clearer errors for a <code>field</code> or <code>by</code> column that is missing or not usable.</p></li>
 <li><p>Polygon coordinates are now passed to the scanline as flat ring tables (from <code><a href="https://paleolimbot.github.io/wk/reference/wk_vertices.html" class="external-link">wk::wk_coords()</a></code>, or <code><a href="https://rspatial.github.io/terra/reference/geometry.html" class="external-link">terra::geom()</a></code> for a SpatVector), which is faster for many small polygons. Burned values are handed to terra as a plain vector, which roughly halves the cost of building the output. Unclosed rings are now closed rather than missing an edge.</p></li>

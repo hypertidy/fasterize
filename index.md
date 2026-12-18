@@ -39,14 +39,7 @@ grid of `raster`.
 ``` r
 
 library(fasterize)
-#> 
-#> Attaching package: 'fasterize'
-#> The following object is masked from 'package:graphics':
-#> 
-#>     plot
-#> The following object is masked from 'package:base':
-#> 
-#>     plot
+#> Loading required package: terra
 p123 <- c(
   paste0("POLYGON ((-180 -20, -140 55, 10 0, -140 -60, -180 -20),",
          "(-150 -20, -100 -10, -110 20, -150 -20))"),
@@ -136,7 +129,7 @@ fasterize(nc, big, field = "BIR74", filename = tif,
 #> resolution  : 0.0003940833, 0.0002707657  (x, y)
 #> extent      : -84.32385, -75.45698, 33.88199, 36.58965  (xmin, xmax, ymin, ymax)
 #> coord. ref. : lon/lat NAD27 (EPSG:4267)
-#> source      : file13d9b32e0fe8ed.tif
+#> source      : file180953286b40dc.tif
 #> name        : layer
 #> min value   :   248
 #> max value   : 21588
@@ -170,9 +163,9 @@ bench <- microbenchmark::microbenchmark(
 )
 print(bench, digits = 3)
 #> Unit: milliseconds
-#>       expr  min    lq  mean median    uq max neval
-#>      terra 75.4 116.1 157.2  173.5 180.6 227    10
-#>  fasterize 26.7  28.7  41.4   37.3  51.4  68    10
+#>       expr min    lq  mean median    uq   max neval
+#>      terra 132 161.5 177.5  169.1 207.5 232.5    10
+#>  fasterize  35  37.1  43.8   46.4  47.5  49.2    10
 ```
 
 In our tests fasterize was 2 to 5 times faster than
@@ -209,9 +202,9 @@ each cell covered by a polygon, see the packages below.
   does polygons, lines and points, with options like `touches`, `cover`
   and `update`. fasterize does polygons only, with the cell-centre rule,
   faster.
-- **[GDAL](https://gdal.org/programs/gdal_rasterize.html)** rasterize
-  (`gdal_rasterize`, or `gdalraster` and `vapour` in R) burns into
-  existing datasets of any size, with “all touched” and add modes.
+- **[GDAL](https://gdal.org/en/stable/programs/gdal_rasterize.html)**
+  rasterize (`gdal_rasterize`, or `gdalraster` and `vapour` in R) burns
+  into existing datasets of any size, with “all touched” and add modes.
 - **[exactextract](https://github.com/isciences/exactextract)** by
   Daniel Baston (in R,
   [exactextractr](https://CRAN.R-project.org/package=exactextractr))
@@ -239,9 +232,8 @@ tool for the common case.
 
 ## History
 
-fasterize was written by Noam Ross at [EcoHealth
-Alliance](https://www.ecohealthalliance.org/) under the USAID PREDICT
-project, as a drop-in replacement for
+fasterize was written by Noam Ross at EcoHealth Alliance under the USAID
+PREDICT project, as a drop-in replacement for
 [`raster::rasterize()`](https://rspatial.github.io/terra/reference/rasterize.html)
 with polygons, often hundreds of times faster. The original README
 rasterized 42,714 IUCN mammal ranges into a 1/6 degree world grid in
@@ -255,7 +247,5 @@ Please note that this project is released with a [Contributor Code of
 Conduct](https://hypertidy.github.io/fasterize/CODE_OF_CONDUCT.md). By
 participating in this project you agree to abide by its terms.
 
-[![EcoHealth
-Alliance](reference/figures/eha-footer.png)](https://www.ecohealthalliance.org/)
-[![USAID
+![EcoHealth Alliance](reference/figures/eha-footer.png)[![USAID
 PREDICT](reference/figures/predictfooter.png)](https://ohi.vetmed.ucdavis.edu/programs-projects/predict-project)

@@ -113,8 +113,9 @@ This is a high-performance alternative to
 for polygons.
 
 The algorithm is based on the method described in course materials
-provided by [Wayne O. Cochran](https://labs.wsu.edu/wayne-cochran/). The
-algorithm is originally attributed to Wylie et al. (1967)
+provided by [Wayne O.
+Cochran](https://vancouver.labs.wsu.edu/wayne-cochran/). The algorithm
+is originally attributed to Wylie et al. (1967)
 [doi:10.1145/1465611.1465619](https://doi.org/10.1145/1465611.1465619) .
 
 Polygons may be any geometry vector handled by the wk package (e.g.
