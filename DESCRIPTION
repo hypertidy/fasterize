@@ -36,10 +36,10 @@ Suggests:
     spelling,
     geos
 Depends:
-    R (>= 3.3.0)
+    R (>= 4.1.0),
+    terra (>= 1.7-46)
 Imports:
     Rcpp,
-    terra (>= 1.7-46),
     wk
 LinkingTo:
     Rcpp,

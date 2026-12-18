@@ -83,7 +83,7 @@ Burn polygons, or values associated with them, into the cells of a grid.
 This is a high-performance alternative to \code{\link[terra:rasterize]{terra::rasterize()}} for polygons.
 
 The algorithm is based on the method described in course materials provided
-by \href{https://labs.wsu.edu/wayne-cochran/}{Wayne O. Cochran}. The algorithm
+by \href{https://vancouver.labs.wsu.edu/wayne-cochran/}{Wayne O. Cochran}. The algorithm
 is originally attributed to
 Wylie et al. (1967) \doi{10.1145/1465611.1465619}.
 

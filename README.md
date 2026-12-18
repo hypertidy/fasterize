@@ -141,7 +141,7 @@ fasterize(nc, big, field = "BIR74", filename = tif,
 #> resolution  : 0.0003940833, 0.0002707657  (x, y)
 #> extent      : -84.32385, -75.45698, 33.88199, 36.58965  (xmin, xmax, ymin, ymax)
 #> coord. ref. : lon/lat NAD27 (EPSG:4267)
-#> source      : file13d9b32e0fe8ed.tif
+#> source      : file17e60b63cb272c.tif
 #> name        : layer
 #> min value   :   248
 #> max value   : 21588
@@ -173,9 +173,9 @@ bench <- microbenchmark::microbenchmark(
 )
 print(bench, digits = 3)
 #> Unit: milliseconds
-#>       expr  min    lq  mean median    uq max neval
-#>      terra 75.4 116.1 157.2  173.5 180.6 227    10
-#>  fasterize 26.7  28.7  41.4   37.3  51.4  68    10
+#>       expr  min   lq  mean median    uq   max neval
+#>      terra 65.1 67.0 122.4  110.2 159.1 216.2    10
+#>  fasterize 25.4 28.7  38.5   36.6  46.1  57.6    10
 ```
 
 In our tests fasterize was 2 to 5 times faster than
@@ -208,9 +208,9 @@ each cell covered by a polygon, see the packages below.
   `terra::rasterize()` does polygons, lines and points, with options
   like `touches`, `cover` and `update`. fasterize does polygons only,
   with the cell-centre rule, faster.
-- **[GDAL](https://gdal.org/programs/gdal_rasterize.html)** rasterize
-  (`gdal_rasterize`, or `gdalraster` and `vapour` in R) burns into
-  existing datasets of any size, with “all touched” and add modes.
+- **[GDAL](https://gdal.org/en/stable/programs/gdal_rasterize.html)**
+  rasterize (`gdal_rasterize`, or `gdalraster` and `vapour` in R) burns
+  into existing datasets of any size, with “all touched” and add modes.
 - **[exactextract](https://github.com/isciences/exactextract)** by
   Daniel Baston (in R,
   [exactextractr](https://CRAN.R-project.org/package=exactextractr))
@@ -238,9 +238,8 @@ tool for the common case.
 
 ## History
 
-fasterize was written by Noam Ross at [EcoHealth
-Alliance](https://www.ecohealthalliance.org/) under the USAID PREDICT
-project, as a drop-in replacement for `raster::rasterize()` with
+fasterize was written by Noam Ross at EcoHealth Alliance under the USAID
+PREDICT project, as a drop-in replacement for `raster::rasterize()` with
 polygons, often hundreds of times faster. The original README rasterized
 42,714 IUCN mammal ranges into a 1/6 degree world grid in under a
 second.
@@ -253,7 +252,5 @@ Please note that this project is released with a [Contributor Code of
 Conduct](CODE_OF_CONDUCT.md). By participating in this project you agree
 to abide by its terms.
 
-[![EcoHealth
-Alliance](man/figures/eha-footer.png)](https://www.ecohealthalliance.org/)
-[![USAID
+![EcoHealth Alliance](man/figures/eha-footer.png) [![USAID
 PREDICT](man/figures/predictfooter.png)](https://ohi.vetmed.ucdavis.edu/programs-projects/predict-project)

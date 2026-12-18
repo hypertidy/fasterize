@@ -22,7 +22,7 @@
 
 * terra SpatVector objects are accepted as input, including their fields for `field` and `by`.
 
-* The `plot()` method is now re-exported from terra, and the `raster()` re-export has been removed.
+* terra is now in Depends, so it is attached with fasterize and its methods (`plot()`, `values()`, `writeRaster()`, ...) work on the output directly. fasterize no longer re-exports `plot()` (which masked `graphics::plot()`) or `raster()`. R >= 4.1.0 is required.
 
 * Dropping non-polygon geometries now also drops their `field` and `by` values (previously this failed or misaligned values).
 

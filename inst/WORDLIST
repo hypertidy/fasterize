@@ -1,5 +1,6 @@
 AFIPS
 al
+CGAZ
 CMD
 cpp
 crs
@@ -14,6 +15,7 @@ et
 funder
 gcc
 GDAL
+geoBoundaries
 geos
 GEOS
 https
@@ -28,6 +30,7 @@ PROJ
 RasterBrick
 rasterize
 Rasterize
+rasterization
 rasterized
 rasterizing
 RasterLayer
@@ -47,4 +50,5 @@ vetmed
 Wconversion
 wkb
 wkt
+workstation
 www

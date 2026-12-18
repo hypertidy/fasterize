@@ -124,7 +124,7 @@ cell covered by a polygon, see the packages below.
   does polygons, lines and points, with options like `touches`, `cover`
   and `update`. fasterize does polygons only, with the cell-centre rule,
   faster.
-- **[GDAL](https://gdal.org/programs/gdal_rasterize.html)** rasterize
+- **[GDAL](https://gdal.org/en/stable/programs/gdal_rasterize.html)** rasterize
   (`gdal_rasterize`, or `gdalraster` and `vapour` in R) burns into existing
   datasets of any size, with "all touched" and add modes.
 - **[exactextract](https://github.com/isciences/exactextract)** by Daniel
@@ -148,11 +148,11 @@ methods in one engine, as controlledburn does, and to fold both into GDAL.
 ## History
 
 fasterize was written by Noam Ross at
-[EcoHealth Alliance](https://www.ecohealthalliance.org/) under the USAID
+EcoHealth Alliance under the USAID
 PREDICT project, as a drop-in replacement for `raster::rasterize()` with
 polygons. Michael Sumner took over maintenance in December 2022, and the
 repository moved from 'ecohealthalliance/fasterize' to
 https://github.com/hypertidy/fasterize in March 2025.
 
-[![EcoHealth Alliance](eha-footer.png){ width=100% }](https://www.ecohealthalliance.org/)
+![EcoHealth Alliance](eha-footer.png){ width=100% }
 [![USAID PREDICT](predictfooter.png){ width=100% }](https://ohi.vetmed.ucdavis.edu/programs-projects/predict-project)

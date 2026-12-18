@@ -16,4 +16,5 @@ NULL
 
 #' @useDynLib fasterize
 #' @importFrom Rcpp sourceCpp
+#' @importFrom terra rast
 NULL

@@ -167,7 +167,7 @@ cell covered by a polygon, see the packages below.
   does polygons, lines and points, with options like `touches`, `cover`
   and `update`. fasterize does polygons only, with the cell-centre rule,
   faster.
-- **[GDAL](https://gdal.org/programs/gdal_rasterize.html)** rasterize
+- **[GDAL](https://gdal.org/en/stable/programs/gdal_rasterize.html)** rasterize
   (`gdal_rasterize`, or `gdalraster` and `vapour` in R) burns into existing
   datasets of any size, with "all touched" and add modes.
 - **[exactextract](https://github.com/isciences/exactextract)** by Daniel
@@ -196,7 +196,7 @@ common case.
 ## History
 
 fasterize was written by Noam Ross at
-[EcoHealth Alliance](https://www.ecohealthalliance.org/) under the USAID
+EcoHealth Alliance under the USAID
 PREDICT project, as a drop-in replacement for `raster::rasterize()` with
 polygons, often hundreds of times faster. The original README rasterized
 42,714 IUCN mammal ranges into a 1/6 degree world grid in under a second.
@@ -209,5 +209,5 @@ Please note that this project is released with a
 [Contributor Code of Conduct](CODE_OF_CONDUCT.md). By participating in this
 project you agree to abide by its terms.
 
-[![EcoHealth Alliance](man/figures/eha-footer.png)](https://www.ecohealthalliance.org/)
+![EcoHealth Alliance](man/figures/eha-footer.png)
 [![USAID PREDICT](man/figures/predictfooter.png)](https://ohi.vetmed.ucdavis.edu/programs-projects/predict-project)

@@ -5,7 +5,7 @@
 #' This is a high-performance alternative to [terra::rasterize()] for polygons.
 #'
 #' The algorithm is based on the method described in course materials provided
-#' by [Wayne O. Cochran](https://labs.wsu.edu/wayne-cochran/). The algorithm
+#' by [Wayne O. Cochran](https://vancouver.labs.wsu.edu/wayne-cochran/). The algorithm
 #' is originally attributed to
 #' Wylie et al. (1967) \doi{10.1145/1465611.1465619}. 
 #'

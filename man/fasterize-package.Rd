@@ -12,6 +12,7 @@ Fast polygons-to-raster conversion
 \seealso{
 Useful links:
 \itemize{
+  \item \url{https://hypertidy.github.io/fasterize/}
   \item \url{https://github.com/hypertidy/fasterize}
   \item \url{https://hypertidy.r-universe.dev/fasterize}
   \item Report bugs at \url{https://github.com/hypertidy/fasterize/issues}

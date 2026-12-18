@@ -31,7 +31,7 @@ authors:
 
 navbar:
   structure:
-    left:  [intro, reference, news]
+    left:  [intro, reference, articles, news]
     right: [search, github, lightswitch]
 
 reference:
@@ -41,6 +41,12 @@ reference:
     memory or to file.
   contents:
   - fasterize
+
+articles:
+- title: Examples
+  navbar: ~
+  contents:
+  - global-boundaries
 
 news:
   releases:
