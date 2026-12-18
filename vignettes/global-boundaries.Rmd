@@ -99,5 +99,24 @@ land <- fasterize(x, template, field = 1, filename = tempfile(fileext = ".tif"),
                   wopt = list(datatype = "INT1U", gdal = "COMPRESS=ZSTD"))
 ```
 
-The script in the package repository at `dev/big-test.R` runs this kind of
-test with checks against in-memory burns of smaller windows.
+## Where the time goes, and going further
+
+The burn itself is the smaller part of the job. For a similar 225 million
+cell grid (North Carolina counties), burning took about 2.5 seconds and the
+whole write about 5.5; the rest is moving values through terra into GDAL,
+one block at a time, in order. Compression is not the bottleneck: an
+uncompressed file was barely faster, and GDAL's `NUM_THREADS` creation
+option made no real difference. A single GeoTIFF can only be written by one
+writer, so this is close to as fast as one file gets.
+
+Independent jobs (one file per field, per year, per region) can run in
+parallel at the R level, for example with `mirai::mirai_map()` around
+`fasterize(..., filename = )` calls, each writing its own file.
+
+For much larger grids, parallel writing needs a format whose chunks can be
+written independently. The post
+[Writing controlledburn output in parallel](https://www.hypertidy.org/posts/2026-09-03_controlled-burn/)
+burns a grid of about 31 billion cells with controlledburn, writes sparse
+Zarr chunks from 24 mirai workers in under 30 seconds, and converts the
+store to a COG with a single GDAL translate afterwards. That is beyond the
+scope of fasterize, which writes through terra's block writer.

@@ -11,7 +11,7 @@ downloads](https://cranlogs.r-pkg.org/badges/fasterize)](https://www.r-pkg.org/p
 [![Codecov test
 coverage](https://codecov.io/gh/hypertidy/fasterize/graph/badge.svg)](https://app.codecov.io/gh/hypertidy/fasterize)
 [![MIT Licensed - Copyright 2016 EcoHealth
-Alliance](https://img.shields.io/badge/license-MIT-blue.svg)](https://badges.mit-license.org/)
+Alliance](https://img.shields.io/badge/license-MIT-blue.svg)](https://opensource.org/license/mit)
 <!-- badges: end -->
 
 Fast polygon to raster conversion: burn polygons, or values attached to
@@ -49,14 +49,7 @@ grid of `raster`.
 
 ``` r
 library(fasterize)
-#> 
-#> Attaching package: 'fasterize'
-#> The following object is masked from 'package:graphics':
-#> 
-#>     plot
-#> The following object is masked from 'package:base':
-#> 
-#>     plot
+#> Loading required package: terra
 p123 <- c(
   paste0("POLYGON ((-180 -20, -140 55, 10 0, -140 -60, -180 -20),",
          "(-150 -20, -100 -10, -110 20, -150 -20))"),
@@ -141,7 +134,7 @@ fasterize(nc, big, field = "BIR74", filename = tif,
 #> resolution  : 0.0003940833, 0.0002707657  (x, y)
 #> extent      : -84.32385, -75.45698, 33.88199, 36.58965  (xmin, xmax, ymin, ymax)
 #> coord. ref. : lon/lat NAD27 (EPSG:4267)
-#> source      : file17e60b63cb272c.tif
+#> source      : file180953286b40dc.tif
 #> name        : layer
 #> min value   :   248
 #> max value   : 21588
@@ -173,9 +166,9 @@ bench <- microbenchmark::microbenchmark(
 )
 print(bench, digits = 3)
 #> Unit: milliseconds
-#>       expr  min   lq  mean median    uq   max neval
-#>      terra 65.1 67.0 122.4  110.2 159.1 216.2    10
-#>  fasterize 25.4 28.7  38.5   36.6  46.1  57.6    10
+#>       expr min    lq  mean median    uq   max neval
+#>      terra 132 161.5 177.5  169.1 207.5 232.5    10
+#>  fasterize  35  37.1  43.8   46.4  47.5  49.2    10
 ```
 
 In our tests fasterize was 2 to 5 times faster than
