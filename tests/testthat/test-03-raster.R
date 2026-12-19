@@ -30,3 +30,9 @@ test_that("rotated raster templates not supported", {
   rr_err@rotated <- TRUE
   expect_snapshot(error = TRUE, fasterize(pols, rr_err))
 })
+
+test_that("fasterize::raster() still makes a raster template", {
+  r <- fasterize::raster(raster::extent(-180, 160, -60, 60), res = 1)
+  expect_s4_class(r, "RasterLayer")
+  expect_equal(dim(r)[1:2], c(120L, 340L))
+})
