@@ -164,7 +164,7 @@
 <span><span class="co">#&gt; resolution  : 0.0003940833, 0.0002707657  (x, y)</span></span>
 <span><span class="co">#&gt; extent      : -84.32385, -75.45698, 33.88199, 36.58965  (xmin, xmax, ymin, ymax)</span></span>
 <span><span class="co">#&gt; coord. ref. : lon/lat NAD27 (EPSG:4267)</span></span>
-<span><span class="co">#&gt; source      : file180953286b40dc.tif</span></span>
+<span><span class="co">#&gt; source      : file185daf367db74b.tif</span></span>
 <span><span class="co">#&gt; name        : layer</span></span>
 <span><span class="co">#&gt; min value   :   248</span></span>
 <span><span class="co">#&gt; max value   : 21588</span></span></code></pre></div>
@@ -186,9 +186,9 @@
 <span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">bench</span>, digits <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span>
 <span><span class="co">#&gt; Unit: milliseconds</span></span>
-<span><span class="co">#&gt;       expr min    lq  mean median    uq   max neval</span></span>
-<span><span class="co">#&gt;      terra 132 161.5 177.5  169.1 207.5 232.5    10</span></span>
-<span><span class="co">#&gt;  fasterize  35  37.1  43.8   46.4  47.5  49.2    10</span></span></code></pre></div>
+<span><span class="co">#&gt;       expr  min   lq  mean median    uq   max neval</span></span>
+<span><span class="co">#&gt;      terra 63.9 65.7 118.3    104 157.0 229.4    10</span></span>
+<span><span class="co">#&gt;  fasterize 23.8 33.7  37.9     40  45.9  46.2    10</span></span></code></pre></div>
 <p>In our tests fasterize was 2 to 5 times faster than <code><a href="https://rspatial.github.io/terra/reference/rasterize.html" class="external-link">terra::rasterize()</a></code>, with the gap growing with grid size. Both give the same cells (see below).</p>
 <p>Compared with fasterize 1.1.0 and raster, the burn itself is as fast as before, or faster for many small polygons. In-memory output is somewhat slower, because values are copied into terra’s own storage (<a href="https://github.com/hypertidy/fasterize/issues/61" class="external-link">#61</a>). For very large outputs, writing to a file avoids holding them in memory at all.</p>
 </div>

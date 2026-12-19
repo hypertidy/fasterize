@@ -129,7 +129,7 @@ fasterize(nc, big, field = "BIR74", filename = tif,
 #> resolution  : 0.0003940833, 0.0002707657  (x, y)
 #> extent      : -84.32385, -75.45698, 33.88199, 36.58965  (xmin, xmax, ymin, ymax)
 #> coord. ref. : lon/lat NAD27 (EPSG:4267)
-#> source      : file180953286b40dc.tif
+#> source      : file185daf367db74b.tif
 #> name        : layer
 #> min value   :   248
 #> max value   : 21588
@@ -163,9 +163,9 @@ bench <- microbenchmark::microbenchmark(
 )
 print(bench, digits = 3)
 #> Unit: milliseconds
-#>       expr min    lq  mean median    uq   max neval
-#>      terra 132 161.5 177.5  169.1 207.5 232.5    10
-#>  fasterize  35  37.1  43.8   46.4  47.5  49.2    10
+#>       expr  min   lq  mean median    uq   max neval
+#>      terra 63.9 65.7 118.3    104 157.0 229.4    10
+#>  fasterize 23.8 33.7  37.9     40  45.9  46.2    10
 ```
 
 In our tests fasterize was 2 to 5 times faster than

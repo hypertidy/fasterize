@@ -69,8 +69,11 @@
   …) work on the output directly. fasterize no longer re-exports
   [`plot()`](https://rspatial.github.io/terra/reference/plot.html)
   (which masked
-  [`graphics::plot()`](https://rdrr.io/r/graphics/plot.default.html)) or
-  `raster()`. R \>= 4.1.0 is required.
+  [`graphics::plot()`](https://rdrr.io/r/graphics/plot.default.html));
+  [`fasterize::raster()`](https://hypertidy.github.io/fasterize/reference/raster.md)
+  still works if raster is installed but is deprecated, use
+  [`terra::rast()`](https://rspatial.github.io/terra/reference/rast.html).
+  R \>= 4.1.0 is required.
 
 - Dropping non-polygon geometries now also drops their `field` and `by`
   values (previously this failed or misaligned values).
