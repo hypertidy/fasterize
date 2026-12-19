@@ -2,6 +2,8 @@
 
 Second submit to fix rev dep problem with distanceto, thanks to CRAN. 
 
+There's a change to worse WARNING with siland, see below. 
+
 This is a major release. fasterize now uses 'terra' rather than 'raster'
 for its template and output (raster templates are still accepted, with a
 deprecation message), can write output to file in blocks, and changes the
@@ -15,8 +17,10 @@ github.com/hypertidy/fasterize; URL and BugReports are updated.
 
 distanceto: fixed in this submission. 
 
-siland: installs with a WARNING, "replacing previous import
-'fasterize::raster' by 'raster::raster' when loading 'siland'", the maintainer of 
-siland has been notified. 
+siland: installs with a WARNING, 
+
+"replacing previous import 'fasterize::raster' by 'raster::raster' 
+
+when loading 'siland'", the maintainer has been notified. 
 
 All other revdeps pass.
