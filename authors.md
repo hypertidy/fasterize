@@ -20,7 +20,7 @@
 ## Citation
 
 Source:
-[`DESCRIPTION`](https://github.com/hypertidy/fasterize/blob/main/DESCRIPTION)
+[`DESCRIPTION`](https://github.com/hypertidy/fasterize/blob/v2.0.0/DESCRIPTION)
 
 Ross N, Sumner M (2026). *fasterize: Fast Polygon to Raster Conversion*.
 R package version 2.0.0, <https://hypertidy.github.io/fasterize/>.

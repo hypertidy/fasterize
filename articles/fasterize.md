@@ -116,7 +116,7 @@ fasterize(lux, grid, field = "POP", filename = tif,
 #> resolution  : 0.000392056, 0.0003669071  (x, y)
 #> extent      : 5.74414, 6.528252, 49.44781, 50.18162  (xmin, xmax, ymin, ymax)
 #> coord. ref. : lon/lat WGS 84 (EPSG:4326)
-#> source      : file20e874b9b410.tif
+#> source      : file1f1d158e048c.tif
 #> name        :  layer
 #> min value   :   5163
 #> max value   : 182607
